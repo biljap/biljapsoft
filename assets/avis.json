@@ -16,5 +16,14 @@
     "texte": "🔥🔥🔥",
     "note": 8,
     "projet": ""
+  },
+   {
+    "nom": "Aganze Winner",
+    "role": "Comptable",
+    "entreprise": "Butamu Aspk",
+    "service": "Solutions numériques sur mesure",
+    "texte": "Un logiciel qui répond aux attentes.",
+    "note": 7.5,
+    "projet": "butamu-app"
   }
 ]
