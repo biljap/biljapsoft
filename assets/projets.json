@@ -3,7 +3,7 @@
     "id": "butamu-app",
     "exemple": false,
     "titre": "B-manage App",
-    "categorie": "Logiciel de gestion",
+    "categorie": "Logiciel desktop de gestion",
     "secteur": "Producteur de la farine pour bébé",
     "prestations": ["Inteface graphique", "BDD", "Sécurité", "Fonctionnalités avancées"],
     "resume": "Interface graphique, base des donnée, sécurité et fonctionnalités avancées pour la gestion de Butalu Aspk.",
@@ -13,7 +13,7 @@
     "image": "assets/butamu-app.jpg",
     "alt": "Interface graphique",
     "galerie": [],
-    "service": "Logiciel de gestion",
+    "service": "Logiciel desktop de gestion",
     "prix": "dès 60 $",
     "unite": "Logiciel"
   },
