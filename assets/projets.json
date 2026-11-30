@@ -36,8 +36,8 @@
     "unite": "publication"
   },
   {
-    "id": "biljap-annonce",
-    "exemple": true,
+    "id": "biljap-soft",
+    "exemple": false,
     "titre": "Biljap annonce",
     "categorie": "Vidéo promotionnelle",
     "secteur": "Agence de création visuelle et numérique",
