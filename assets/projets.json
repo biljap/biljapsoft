@@ -8,14 +8,14 @@
     "prestations": ["Inteface graphique", "BDD", "Sécurité", "Fonctionnalités avancées"],
     "resume": "Interface graphique, base des donnée, sécurité et fonctionnalités avancées pour la gestion de Butalu Aspk.",
     "besoin": "Une entreprise qui œuvre quotidiennement a besoin a besoin d'un mogiciel selon ses besoins (sur mesure) pour gérer ses opérations.",
-    "approche": "Une tasse fumante, simple et lisible, des bleus profonds et une écriture claire. Chaque choix est vérifié sur un écran de smartphone.",
-    "resultat": "Une identité cohérente : le logo en plusieurs formats, avec les règles d’usage des couleurs et des polices.",
-    "image": "assets/projet-cafe-kivu.svg",
-    "alt": "Tasse de café fumante",
+    "approche": "Une interface graphique professionnelle conçue sur mesure, simple et facile à utiliser. Divers outils prêts à l'utilisation. Des fonctionnalités avancées pour accomplir des tâches multiples.",
+    "resultat": "Une application cohérente : les données bien sauvegardées en permanence, une satisfaction dans l'accomplissement des tâches et une maximisation de la production.",
+    "image": "assets/butamu-app.jpg",
+    "alt": "Interface graphique",
     "galerie": [],
-    "service": "Identité visuelle",
+    "service": "Logiciel de gestion",
     "prix": "dès 60 $",
-    "unite": "logo"
+    "unite": "Logiciel"
   },
   {
     "id": "salon-lumiere",
