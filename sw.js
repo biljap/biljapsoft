@@ -1,4 +1,4 @@
-/* Big Chicken – service worker : le menu s'ouvre même avec un réseau instable.
+/* Biljap Soft – service worker : le menu s'ouvre même avec un réseau instable.
    Réseau d'abord (le menu est toujours à jour) ; la dernière version connue sert de secours. */
 var CACHE = 'bigchicken-menu-v1';
 
