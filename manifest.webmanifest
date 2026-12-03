@@ -1,0 +1,32 @@
+{
+  "name": "Big Chicken – Menu",
+  "short_name": "Big Chicken",
+  "description": "Menu et commande du restaurant Big Chicken, Lubumbashi.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#051c24",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    {
+      "src": "assets/images/app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/app/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
