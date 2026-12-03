@@ -1,7 +1,7 @@
 {
-  "name": "Big Chicken – Menu",
-  "short_name": "Big Chicken",
-  "description": "Menu et commande du restaurant Big Chicken, Lubumbashi.",
+  "name": "Biljap Soft",
+  "short_name": "Biljap",
+  "description": "Catalogue, Portfolio de Biljap Soft, Lubumbashi.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
