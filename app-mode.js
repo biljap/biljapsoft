@@ -1,4 +1,4 @@
-/* Big Chicken – mode application.
+/* Biljap Soft – mode application.
    - Le menu reste une page web normale pour qui arrive par le code QR : aucune demande d'installation.
    - À partir de la 2e visite (client habitué), une petite astuce propose d'ajouter le menu à l'écran d'accueil.
    - Une fois ajouté, le menu s'ouvre en plein écran, sans barre d'adresse (réglé dans manifest.webmanifest). */
