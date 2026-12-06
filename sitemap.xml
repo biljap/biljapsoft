@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- Page d'accueil -->
   <url>
     <loc>https://biljap.github.io/biljapsoft/</loc>
-    <lastmod>2026-11-27</lastmod>
-    <priority>1.0</priority>
+    <lastmod>2026-12-06</lastmod>
   </url>
+
+  <!-- Catalogue des services -->
   <url>
     <loc>https://biljap.github.io/biljapsoft/catalogue.html</loc>
-    <lastmod>2026-11-27</lastmod>
-    <priority>0.8</priority>
+    <lastmod>2026-12-06</lastmod>
   </url>
+
+  <!-- Présentation des projets -->
+  <url>
+    <loc>https://biljap.github.io/biljapsoft/projet.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+
 </urlset>
+
