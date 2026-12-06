@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://biljap.github.io/biljapsoft/sitemap.xml
