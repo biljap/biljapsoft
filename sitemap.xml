@@ -1,20 +1,12 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- ACCUEIL BILJAP SOFT -->
   <url>
     <loc>https://biljap.github.io/biljapsoft/</loc>
   </url>
-
-  <!-- CATALOGUE DES SERVICES -->
   <url>
     <loc>https://biljap.github.io/biljapsoft/catalogue.html</loc>
   </url>
-
-  <!-- PROJETS ET RÉALISATIONS -->
   <url>
     <loc>https://biljap.github.io/biljapsoft/projet.html</loc>
   </url>
-
 </urlset>
