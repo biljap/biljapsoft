@@ -47,8 +47,8 @@
     boite.setAttribute('role', 'dialog');
     boite.setAttribute('aria-label', 'Ajouter le menu à l’écran d’accueil');
     boite.innerHTML = ios
-      ? '<p><b>Retrouvez le menu plus vite.</b> Touchez <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p><button type="button" class="non" aria-label="Fermer">×</button>'
-      : '<p><b>Retrouvez le menu plus vite</b> en l’ajoutant à votre écran d’accueil.</p><button type="button" class="oui">Ajouter</button><button type="button" class="non" aria-label="Plus tard">×</button>';
+      ? '<p><b>Retrouvez le site plus vite.</b> Touchez <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p><button type="button" class="non" aria-label="Fermer">×</button>'
+      : '<p><b>Retrouvez le site plus vite</b> en l’ajoutant à votre écran d’accueil.</p><button type="button" class="oui">Ajouter</button><button type="button" class="non" aria-label="Plus tard">×</button>';
     document.body.appendChild(boite);
     function fermer() { ls.set('bc_astuce_masquee', String(Date.now())); boite.remove(); }
     boite.querySelector('.non').addEventListener('click', fermer);
