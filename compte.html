@@ -8,20 +8,19 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Manrope:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/compte.css">
+<link rel="stylesheet" href="assets/compte.css?v=2">
 <link rel="stylesheet" href="assets/animations.css">
 <script src="assets/script.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
 <script src="assets/supabase-config.js?v=3" defer></script>
 <script src="assets/visites.js?v=3" defer></script>
-<script src="assets/compte.js?v=4" defer></script>
-<meta name="robots" content="noindex, follow">
+<script src="assets/compte.js?v=5" defer></script>
 </head>
 <body>
 <header>
   <div class="wrap bar">
     <a class="logo" href="index.html" aria-label="Biljap Soft, retour au site"><img src="assets/logo-biljap-blanc.png" alt="Biljap, créativité et innovation" height="46" style="height:46px;width:auto;display:block"></a>
-    <a class="tel" href="index.html">Fermer</a>
+    <a class="tel" href="index.html">← Le site</a>
   </div>
   <div class="wrap phero">
     <h1>Mon compte</h1>
@@ -43,7 +42,7 @@
         <input id="c-email" name="email" type="email" autocomplete="email" required>
         <label for="c-mdp">Mot de passe</label>
         <input id="c-mdp" name="mdp" type="password" autocomplete="current-password" required>
-        <button class="btn main full" type="submit">Se connecter</button>
+        <button class="btn main full" type="submit">Me connecter</button>
         <button class="lien" type="button" id="oubli">Mot de passe oublié ?</button>
       </form>
       <form id="f-inscription" novalidate hidden>
@@ -79,7 +78,7 @@
 
 <section id="vue-client" hidden>
   <div class="wrap">
-    <div class="entete"><h2 id="bonjour">Bonjour</h2><button class="lien" type="button" id="deco">Se déconnecter</button></div>
+    <div class="entete"><h2 id="bonjour">Bonjour</h2><button class="lien" type="button" id="deco">Me déconnecter</button></div>
     <p class="lead">Vos commandes réussies chez Biljap Soft.</p>
     <div class="liste" id="mes-commandes"></div>
     <p class="note">Une question sur une commande ? <a href="https://wa.me/243899829244">Écrivez-nous sur WhatsApp</a>.</p>
@@ -100,10 +99,14 @@
       <p class="msg" id="msg-vis" role="status" aria-live="polite"></p>
       <button class="btn line" type="button" id="plus-visiteurs" hidden>Voir plus</button>
     </details>
-    <details class="repli" id="det-clients">
-      <summary>Clients inscrits <span id="nb-clients"></span></summary>
-      <div class="liste" id="liste-clients"></div>
-      <p class="msg" id="msg-cli" role="status" aria-live="polite"></p>
+    <details class="repli" id="det-comptes">
+      <summary>Comptes créés <span id="nb-comptes"></span></summary>
+      <div class="stats" id="stats-comptes"></div>
+      <label for="rech-comptes">Rechercher un compte</label>
+      <input id="rech-comptes" type="search" placeholder="Nom ou e-mail" autocomplete="off">
+      <div class="liste" id="liste-comptes"></div>
+      <p class="msg" id="msg-cpt" role="status" aria-live="polite"></p>
+      <button class="btn line" type="button" id="plus-comptes" hidden>Voir plus</button>
     </details>
 
     <h3 class="sous">Enregistrer une commande réussie</h3>
