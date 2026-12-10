@@ -108,7 +108,7 @@
   }
 
   /* Listes de l'administrateur : visiteurs anonymes et clients inscrits */
-  var PAGE = 25, vDecalage = 0, vTotal = 0, vCharge = false, cCharge = false;
+  var PAGE = 25, vDecalage = 0, vTotal = 0, vCharge = false;
   function heure(t) { return new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function visiteurs() {
     var m = $('#msg-vis'), box = $('#liste-visiteurs'), plus = $('#plus-visiteurs');
@@ -131,22 +131,50 @@
       plus.hidden = r.data.length < PAGE || (vTotal > 0 && vDecalage >= vTotal);
     });
   }
-  function clients() {
-    var m = $('#msg-cli'), box = $('#liste-clients');
-    return db.from('profiles').select('nom,email,telephone,created_at').eq('role', 'client').order('created_at', { ascending: false }).limit(200).then(function (r) {
-      if (r.error) { dire(m, 'Impossible de charger les clients : ' + r.error.message, 'err'); return; }
-      cCharge = true;
-      $('#nb-clients').textContent = '(' + r.data.length + ')';
-      box.innerHTML = r.data.length ? r.data.map(function (c) {
-        var chiffres = String(c.telephone || '').replace(/\D/g, '');
-        return '<article class="cmd"><h3>' + esc(c.nom || 'Sans nom') + '</h3><small>' + esc(c.email) + '</small>' +
-          (chiffres.length >= 8 ? '<small><a href="https://wa.me/' + chiffres + '">WhatsApp ' + esc(c.telephone) + '</a></small>' : '') +
-          '<small>Inscrit le ' + esc(jour(c.created_at)) + '</small></article>';
-      }).join('') : '<p class="vide">Aucun client inscrit pour le moment.</p>';
+  var cDecalage = 0, cCharge = false, cRecherche = '', cMinuteur = null, cStats = null;
+  function statsComptes() {
+    var s = cStats;
+    if (!s) { $('#stats-comptes').innerHTML = ''; return; }
+    function cell(v, l) { return '<div class="stat"><b>' + esc(v) + '</b><span>' + l + '</span></div>'; }
+    $('#stats-comptes').innerHTML = cell(s.total, 'comptes au total') + cell(s.clients, 'clients') + cell(s.admins, s.admins > 1 ? 'administrateurs' : 'administrateur') +
+      cell(s.confirmes, 'e-mails confirmés') + cell(s.non_confirmes, 'e-mails non confirmés') +
+      cell(s.nouveaux_7_jours, 'nouveaux sur 7 jours') + cell(s.nouveaux_30_jours, 'nouveaux sur 30 jours') +
+      cell(s.actifs_30_jours, 'connectés sur 30 jours') + cell(s.avec_commande, 'ont déjà commandé');
+  }
+  function carteCompte(c) {
+    var chiffres = String(c.telephone || '').replace(/\D/g, '');
+    var tags = (c.role === 'admin' ? '<span class="tag">Administrateur</span>' : '') + (!c.email_confirme ? '<span class="tag">E-mail non confirmé</span>' : '');
+    return '<article class="cmd"><h3>' + esc(c.nom || 'Sans nom') + tags + '</h3><small>' + esc(c.email) + '</small>' +
+      (chiffres.length >= 8 ? '<small><a href="https://wa.me/' + chiffres + '">WhatsApp ' + esc(c.telephone) + '</a></small>' : '') +
+      '<small>Compte créé le ' + esc(heure(c.cree_le)) + '</small>' +
+      '<small>Dernière connexion : ' + (c.derniere_connexion ? esc(heure(c.derniere_connexion)) : 'jamais') + '</small>' +
+      '<div class="m">' + esc(c.nb_commandes) + (c.nb_commandes > 1 ? ' commandes' : ' commande') + (Number(c.total_usd) > 0 ? ', ' + esc(usd(c.total_usd)) : '') + '</div></article>';
+  }
+  function comptes(depart) {
+    var m = $('#msg-cpt'), box = $('#liste-comptes'), plus = $('#plus-comptes');
+    if (depart) { cDecalage = 0; box.innerHTML = ''; }
+    plus.disabled = true;
+    return db.rpc('liste_comptes', { p_limite: PAGE, p_decalage: cDecalage, p_recherche: cRecherche }).then(function (r) {
+      plus.disabled = false;
+      if (r.error) {
+        dire(m, /could not find the function|PGRST202/i.test(r.error.message || '') ? 'La liste n’est pas encore activée : exécutez le script 4-liste-comptes.sql dans Supabase.' : 'Impossible de charger les comptes : ' + r.error.message, 'err');
+        return;
+      }
+      dire(m, ''); cCharge = true;
+      box.insertAdjacentHTML('beforeend', r.data.map(carteCompte).join(''));
+      cDecalage += r.data.length;
+      if (!cDecalage) box.innerHTML = '<p class="vide">' + (cRecherche ? 'Aucun compte ne correspond à cette recherche.' : 'Aucun compte créé pour le moment.') + '</p>';
+      plus.hidden = r.data.length < PAGE || (!cRecherche && cStats && cDecalage >= cStats.total);
     });
   }
+  $('#rech-comptes').addEventListener('input', function () {
+    var v = this.value.trim();
+    clearTimeout(cMinuteur);
+    cMinuteur = setTimeout(function () { cRecherche = v; comptes(true); }, 350);
+  });
   $('#det-visiteurs').addEventListener('toggle', function () { if (this.open && !vCharge) visiteurs(); });
-  $('#det-clients').addEventListener('toggle', function () { if (this.open && !cCharge) clients(); });
+  $('#det-comptes').addEventListener('toggle', function () { if (this.open && !cCharge) { statsComptes(); comptes(true); } });
+  $('#plus-comptes').addEventListener('click', function () { comptes(false); });
   $('#plus-visiteurs').addEventListener('click', function () { visiteurs(); });
 
   /* Tableau de bord administrateur */
@@ -155,6 +183,9 @@
     var st = s.data || {};
     vTotal = Number(st.visiteurs_uniques) || 0;
     $('#nb-visiteurs').textContent = vTotal ? '(' + vTotal + ')' : '';
+    var sc = await db.rpc('stats_comptes');
+    cStats = sc.error ? null : sc.data;
+    $('#nb-comptes').textContent = cStats ? '(' + cStats.total + ')' : '';
     var lignes = c.data || [], ca = lignes.reduce(function (t, x) { return t + Number(x.montant_usd); }, 0);
     function cell(v, l) { return '<div class="stat"><b>' + esc(v) + '</b><span>' + l + '</span></div>'; }
     $('#stats').innerHTML = cell(st.visiteurs_uniques == null ? '–' : st.visiteurs_uniques, 'visiteurs uniques') +
