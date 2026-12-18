@@ -18,15 +18,15 @@
     "unite": "Logiciel"
   },
   {
-    "id": "salon-lumiere",
+    "id": "mwanga-cafe",
     "exemple": false,
-    "titre": "Salon Lumière",
-    "categorie": "Visuels réseaux sociaux",
-    "secteur": "Salon de coiffure",
-    "prestations": ["10 publications", "Instagram et Facebook", "Gabarits réutilisables"],
-    "resume": "Série de 10 publications Instagram et Facebook pour un salon de coiffure.",
-    "besoin": "Un salon veut publier régulièrement sans que son compte ait l’air d’un assemblage de styles différents.",
-    "approche": "Dix publications construites sur les mêmes gabarits : mêmes couleurs, mêmes polices, une idée et un appel à l’action par visuel.",
+    "titre": "Mwanga Café",
+    "categorie": "Supports marketing "
+    "secteur": "Cafetaria",
+    "prestations": ["Supports marketing", "aux couleurs et avec le logo de la cafétéria", "Gabarits réutilisables"],
+    "resume": "Série des supports marketing aux couleurs et avec le logo d'une cafétéria.",
+    "besoin": "Une cafétéria veut publier régulièrement sans que son compte ait l’air d’un assemblage de styles différents.",
+    "approche": "Des supports marketings sur les mêmes gabarits : mêmes couleurs, mêmes polices, une idée et un appel à l’action par visuel.",
     "resultat": "Un compte homogène, facile à reconnaître, et des gabarits que le salon peut réutiliser pour ses prochaines publications.",
     "image": "assets/projet-salon-lumiere.png",
     "alt": "Miroir et ciseaux de coiffure",
