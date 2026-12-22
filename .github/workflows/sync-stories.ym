@@ -1,1 +1,39 @@
+name: Sync Instagram Stories
+
+on:
+  schedule:
+    # Exécution automatique toutes les 4 heures (UTC)
+    - cron: '15 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer requests
+        run: pip install requests
+
+      - name: Archiver les nouvelles stories Instagram
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python scripts/fetch_stories.py
+
+      - name: Enregistrer les modifications sur GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add assets/stories
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: archivage stories Instagram" && git push)
 
