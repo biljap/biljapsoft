@@ -534,25 +534,34 @@ function afficherReels(items) {
       ).slice(0, MAX_ITEMS);
 
       // Story la plus récente en grand.
-      if (stories.length) {
-        afficherStory(stories[0]);
+     
+if (stories.length) {
+  afficherStory(stories[0]);
 
-        // Les autres Stories apparaissent en dessous.
-        afficherStories(stories.slice(1));
+  // Les Stories précédentes apparaissent sous la grande Story.
+  afficherStories(stories.slice(1));
 
-        const updateStories = boutonPlus(
-          storiesMore,
-          storiesList,
-          3
-        );
+  if (stories.length > 1) {
+    const updateStories = boutonPlus(
+      storiesMore,
+      storiesList,
+      3
+    );
+    updateStories();
+  } else {
+    storiesMore.hidden = true;
+  }
 
-        updateStories();
-      } else {
-        storiesList.append(
-          make('p', 'Aucune story disponible.', 'vide')
-        );
-        storiesMore.hidden = true;
-      }
+} else {
+  storyPreview.hidden = true;
+
+  storiesList.append(
+    make('p', 'Aucune Story disponible.', 'vide')
+  );
+
+  storiesMore.hidden = true;
+}
+
 
       // Reels : deux au départ.
       if (reels.length) {
