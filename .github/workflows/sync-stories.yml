@@ -31,7 +31,7 @@ jobs:
       - name: Synchroniser les stories Instagram
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_ID }}
         run: python scripts/fetch_stories.py
 
       - name: Sauvegarder les archives dans GitHub
