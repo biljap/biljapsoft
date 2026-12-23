@@ -14,6 +14,173 @@
     if (html) e.innerHTML = html;
     return e;
   }
+  
+/* La partie storie sur le site à partir Instagram */
+(()=>{
+const PROFIL_IG='https://instagram.com';
+const PROFIL_FB='https://facebook.com';
+const root=document.getElementById('actu'),cats=root.querySelector('.cats'),carte=root.querySelector('.carte'),rangs=root.querySelector('.rangs');
+const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e};
+const iso=t=>new Date((t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
+
+const jour=d=>{
+  if(isNaN(d))return'';
+  const n=new Date(),h=new Date(n-864e5);
+  const diffJours=Math.floor((n-d)/864e5);
+  if(d.toDateString()===n.toDateString())return'Aujourd’hui';
+  if(d.toDateString()===h.toDateString())return'Hier';
+  if(diffJours>1&&diffJours<=6)return`Il y a ${diffJours} jours`;
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+};
+
+const media=(f,mini)=>{
+  if(/\.mp4$/i.test(f)){
+    const v=el('video');v.src=f;v.playsInline=true;v.preload='metadata';
+    if(mini){v.muted=true}else{v.controls=true}
+    return v;
+  }
+  const i=el('img');i.src=f;i.alt=mini?'':'Publication Biljap Soft';i.loading='lazy';return i;
+};
+
+const CATS={projet:'Projets',offre:'Offres',conseil:'Conseils'};
+const CAT_SINGULIER={Projets:'Projet',Offres:'Offre',Conseils:'Conseil'};
+
+const texte=x=>(x.caption||'').replace(/#\S+/g,'').trim()||(x.format==='reel'?'Reel Biljap Soft':(x.source==='post'?'Publication Biljap Soft':'Story du jour'));
+
+const cat=x=>{
+  const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
+  for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];
+  return'';
+};
+
+const banniere=()=>{
+  const m=el('div',null,'banniere'),i=el('img');i.src='assets/banniere-biljap.svg';i.alt='Biljap Soft';i.onerror=()=>m.remove();m.append(i);
+  const a=el('a','Demander un devis','btn-ig');a.href='https://wa.me';
+  const b=el('a','Voir nos services','btn-ig sec');b.href='#services';
+  return [m,el('strong','Des visuels qui font remarquer votre marque'),el('small','Logos, visuels, vidéos et sites web à Lubumbashi.'),a,b];
+};
+
+const vide=()=>{cats.remove();rangs.remove();carte.replaceChildren(...banniere())};
+
+function carteDe(x){
+  const d=iso(x.timestamp),m=el('div',null,'media');m.append(media(x.file,false));
+  const k=el('a','Voir sur Instagram','btn-ig');
+  k.href=(x.source==='post'&&/^https:\/\//.test(x.permalink||''))?x.permalink:PROFIL_IG;
+  k.target='_blank';k.rel='noopener';
+  const btns=[k];
+  if(x.source==='post'){
+    const fb=el('a','Voir sur Facebook','btn-ig sec');
+    fb.href=(x.links&&x.links.facebook)?x.links.facebook:PROFIL_FB;
+    fb.target='_blank';fb.rel='noopener';
+    btns.push(fb);
+  }
+  carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',jour(d))]),...btns);
+}
+
+// Liste "Publications précédentes" fidèle à votre maquette
+function afficherPrecedentes(tout){
+  if(tout.length<=1){rangs.replaceChildren();return;}
+  const s=el('div');
+  s.append(el('h3','Publications précédentes'));
+  const liste=el('div',null,'prec');
+  const precedents=tout.slice(1,15); // Exclut le premier élément déjà affiché en grand
+
+  precedents.forEach((x,idx)=>{
+    const btn=el('button',null,'p');btn.type='button';
+    if(idx>=4)btn.hidden=true; // Affiche les 4 premiers par défaut
+
+    const thumb=el('span',null,'t');
+    thumb.append(media(x.file,true));
+    if(x.type==='VIDEO'||x.format==='reel')thumb.append(el('i','▶'));
+
+    const infos=el('span',null,'x');
+    const titre=el('strong',texte(x).slice(0,65));
+    const dateStr=jour(iso(x.timestamp));
+    const catNom=cat(x);
+    const typeLabel=catNom?CAT_SINGULIER[catNom]:(x.format==='reel'?'Reel':(x.source==='post'?'Publication':'Story'));
+    const meta=[dateStr,typeLabel].filter(Boolean).join(' · ');
+
+    infos.append(titre,el('small',meta));
+    btn.append(thumb,infos);
+
+    btn.onclick=()=>{
+      cats.querySelectorAll('.c').forEach(c=>c.setAttribute('aria-pressed','false'));
+      carteDe(x);
+      carte.scrollIntoView({behavior:'smooth',block:'nearest'});
+    };
+    liste.append(btn);
+  });
+
+  s.append(liste);
+
+  if(precedents.length>4){
+    const plus=el('button','Voir plus','btn-ig sec plus');
+    plus.type='button';
+    plus.setAttribute('aria-expanded','false');
+    plus.onclick=()=>{
+      const ouvert=plus.getAttribute('aria-expanded')==='true';
+      liste.querySelectorAll('.p').forEach((b,i)=>{if(i>=4)b.hidden=ouvert});
+      plus.setAttribute('aria-expanded',String(!ouvert));
+      plus.textContent=ouvert?'Voir plus':'Voir moins';
+    };
+    s.append(plus);
+  }
+  rangs.replaceChildren(s);
+}
+
+fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  const tout=(Array.isArray(d)?d:[]).filter(x=>x.file);
+  if(!tout.length)return vide();
+
+  const hist=tout.filter(x=>x.source!=='post');
+  const dernier=iso(hist[0]?hist[0].timestamp:'');
+  const recent=!isNaN(dernier)&&(Date.now()-dernier)<864e5;
+  const noms=['Aujourd’hui',...Object.values(CATS)];
+
+  // Récupère l'élément représentatif de chaque cercle pour afficher sa miniature
+  const itemPourCercle=n=>{
+    if(n===noms[0])return recent?hist[0]:(tout[0]||null);
+    const l=tout.filter(x=>cat(x)===n);
+    return l.length?l[0]:null;
+  };
+
+  function choisir(n){
+    cats.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n));
+    if(n===noms[0]){
+      if(recent)return carteDe(hist[0]);
+      if(tout.length)return carteDe(tout[0]);
+      return carte.replaceChildren(...banniere());
+    }
+    const l=tout.filter(x=>cat(x)===n);
+    if(!l.length){
+      carte.replaceChildren(el('p','Pas encore de publication dans cette catégorie.','vide'));
+      return;
+    }
+    carteDe(l[0]);
+  }
+
+  // Création des cercles avec l'image de la story/publication à l'intérieur
+  noms.forEach(n=>{
+    const b=el('button',null,'c');b.type='button';b.dataset.n=n;
+    const rond=el('span',null,'r');
+    const apercu=itemPourCercle(n);
+    if(apercu){
+      rond.append(media(apercu.file,true));
+    }else{
+      rond.textContent=n[0]; // Lettre initiale uniquement si la catégorie est vide
+    }
+    b.append(rond,el('span',n));
+    b.onclick=()=>choisir(n);
+    cats.append(b);
+  });
+
+  afficherPrecedentes(tout);
+  choisir(noms[0]);
+}).catch(vide);
+})();
+
+  
+  
 
   /* 1. Apparition progressive au défilement (type AOS) */
   function initReveal() {
