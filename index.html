@@ -213,9 +213,10 @@ const jour=d=>{if(isNaN(d))return'';const n=new Date(),h=new Date(n-864e5);
 const media=(f,mini)=>{if(/\.mp4$/i.test(f)){const v=el('video');v.src=f;v.playsInline=true;v.preload='metadata';
  if(mini){v.muted=true}else{v.controls=true}return v}
  const i=el('img');i.src=f;i.alt=mini?'':'Story Instagram de Biljap Soft';i.loading='lazy';return i};
-const texte=x=>(x.caption||'').replace(/#\S+/g,'').trim()||'Notre story';
+let INFOS={};
+const texte=x=>(INFOS[x.id]&&INFOS[x.id].titre)||(x.caption||'').replace(/#\S+/g,'').trim()||'Story du jour';
 const CATS={projet:'Projets',offre:'Offres',conseil:'Conseils'};
-const cat=x=>{const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
+const cat=x=>{if(INFOS[x.id]&&INFOS[x.id].categorie)return INFOS[x.id].categorie;const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
  for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];return''};
 const vide=()=>{filtres.remove();bulles.remove();carte.replaceChildren(el('p','Les nouveautés arrivent bientôt.','vide'))};
 
@@ -225,7 +226,11 @@ function montrer(x,b){
  const k=el('a','Voir sur Instagram','btn-ig');k.href=PROFIL;k.target='_blank';k.rel='noopener';
  carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',jour(d))]),k)}
 
-fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+Promise.all([
+ fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),
+ fetch('assets/infos-stories.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
+]).then(([d,inf])=>{
+ INFOS=inf&&typeof inf==='object'?inf:{};
  const tout=(Array.isArray(d)?d:[]).filter(x=>x.file);
  if(!tout.length)return vide();
  tout.forEach(x=>x.cat=cat(x));
@@ -233,15 +238,14 @@ fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 
   const l=tout.filter(x=>!c||x.cat===c).slice(0,10);
   filtres.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===(c||'Tout')));
   bulles.replaceChildren();
+  if(!l.length){carte.replaceChildren(el('p','Pas encore de story dans cette catégorie.','vide'));return}
   l.forEach(x=>{const b=el('button',null,'b');b.type='button';
    const r=el('span',null,'r');r.append(media(x.file,true));
    const j=jour(iso(x.timestamp))||'Story';b.append(r,el('span',j));
    b.setAttribute('aria-label','Voir la story : '+j);
    b.onclick=()=>montrer(x,b);bulles.append(b)});
   montrer(l[0],bulles.firstChild)}
- const noms=Object.values(CATS).filter(c=>tout.some(x=>x.cat===c));
- if(noms.length){['Tout',...noms].forEach(n=>{const b=el('button',n);b.type='button';b.onclick=()=>liste(n==='Tout'?'':n);filtres.append(b)})}
- else filtres.remove();
+ ['Tout',...Object.values(CATS)].forEach(n=>{const b=el('button',n);b.type='button';b.onclick=()=>liste(n==='Tout'?'':n);filtres.append(b)});
  liste('')}).catch(vide);
 })();
 </script>
