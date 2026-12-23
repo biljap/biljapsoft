@@ -1,6 +1,6 @@
 /* Biljap Soft – service worker : le menu s'ouvre même avec un réseau instable.
    Réseau d'abord (le menu est toujours à jour) ; la dernière version connue sert de secours. */
-var CACHE = 'bigchicken-menu-v1';
+var CACHE = 'biljap-v1';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 
