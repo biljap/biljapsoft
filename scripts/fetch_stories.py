@@ -41,7 +41,6 @@ session = requests.Session()
 params = {
     "fields": FIELDS,
     "access_token": ACCESS_TOKEN,
-    "limit": 100
 }
 
 new_entries = []
@@ -60,6 +59,8 @@ try:
         else:
             response = session.get(next_url, timeout=30)
 
+        if not response.ok:
+            print("Détail erreur Meta :", response.text)
         response.raise_for_status()
         result = response.json()
 
