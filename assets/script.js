@@ -351,39 +351,51 @@
   }
 
   // STORIES ARCHIVÉES : trois au départ
-  function afficherStories(items) {
-    storiesList.replaceChildren();
+ 
+function afficherStories(items) {
+  storiesList.replaceChildren();
 
-    items.forEach(x => {
-      const btn = make('button', null, 'c');
-      btn.type = 'button';
+  if (!items.length) {
+    storiesList.append(
+      make(
+        'p',
+        'Aucune autre Story archivée pour le moment.',
+        'vide'
+      )
+    );
+    return;
+  }
 
-      btn.setAttribute(
-        'aria-label',
-        'Voir la story : ' + description(x)
-      );
+  items.forEach(x => {
+    const btn = make('button', null, 'c');
+    btn.type = 'button';
 
-      btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute(
+      'aria-label',
+      'Voir la story : ' + description(x)
+    );
 
-      const rond = make('span', null, 'r');
-      rond.append(media(x.file, true));
+    btn.setAttribute('aria-pressed', 'false');
 
-      btn.append(
-        rond,
-        make('span', dateText(x) || 'Story')
-      );
+    const rond = make('span', null, 'r');
+    rond.append(media(x.file, true));
 
-      btn.addEventListener('click', () => {
-        storiesList.querySelectorAll('.c').forEach(b => {
-          b.setAttribute('aria-pressed', 'false');
-        });
+    btn.append(
+      rond,
+      make('span', dateText(x) || 'Story')
+    );
 
-        btn.setAttribute('aria-pressed', 'true');
-        afficherStory(x);
+    btn.addEventListener('click', () => {
+      storiesList.querySelectorAll('.c').forEach(b => {
+        b.setAttribute('aria-pressed', 'false');
       });
 
-      storiesList.append(btn);
+      btn.setAttribute('aria-pressed', 'true');
+      afficherStory(x);
     });
+
+    storiesList.append(btn);
+  });
   }
 
   // REELS : deux colonnes
