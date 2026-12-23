@@ -180,51 +180,62 @@
 #actu{background:#051C24;color:#fff;padding:56px 20px}
 #actu .in{max-width:520px;margin:auto}
 #actu h2{color:#fff;font-size:clamp(26px,7vw,34px);margin:0 0 22px}
-#actu .filtres{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
-#actu .filtres button{flex:none;font:inherit;font-size:14px;color:#fff;background:none;border:1px solid #007198;border-radius:99px;padding:9px 16px;cursor:pointer}
-#actu .filtres button[aria-pressed=true]{background:#04BBFF;border-color:#04BBFF;color:#051C24;font-weight:700}
-#actu .bulles{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:18px;scrollbar-width:none}
-#actu .bulles::-webkit-scrollbar{display:none}
-#actu .b{flex:none;width:72px;background:none;border:0;color:#fff;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:0}
-#actu .b .r{width:68px;height:68px;border-radius:50%;border:3px solid #007198;box-sizing:border-box;overflow:hidden;background:#0E3644;display:block}
-#actu .b[aria-pressed=true] .r{border-color:#04BBFF}
-#actu .b .r>*{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#actu h3{color:#fff;font-size:17px;margin:26px 0 12px}
+#actu .cats{display:flex;justify-content:space-between;gap:8px;margin-bottom:22px}
+#actu .c{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:0}
+#actu .c .r{width:68px;height:68px;border-radius:50%;border:3px solid #007198;box-sizing:border-box;background:#0E3644;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+#actu .c[aria-pressed=true] .r{border-color:#04BBFF}
 #actu .carte{background:#0B2A35;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:12px}
 #actu .media{border-radius:12px;overflow:hidden;background:#14495C;aspect-ratio:4/5;display:flex}
 #actu .media>*{width:100%;height:100%;object-fit:cover}
 #actu .carte strong{font-size:17px;padding:0 4px}
 #actu .carte small{color:#A9C3CC;padding:0 4px;margin-top:-6px}
 #actu .btn-ig{background:#04BBFF;color:#051C24;border-radius:10px;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none}
+#actu .prec{display:flex;flex-direction:column;gap:10px}
+#actu .p{display:flex;gap:12px;align-items:center;background:#0B2A35;border:0;border-radius:14px;padding:12px;color:#fff;font:inherit;text-align:left;cursor:pointer;width:100%}
+#actu .p .t{width:64px;height:64px;border-radius:10px;overflow:hidden;background:#14495C;flex:none}
+#actu .p .t>*{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#actu .p span.x{display:flex;flex-direction:column;gap:4px}
+#actu .p small{color:#A9C3CC}
 #actu .vide{color:#A9C3CC}
 </style>
 <div class="in">
 <h2 id="actu-titre">Du nouveau chez Biljap</h2>
-<div class="filtres" role="group" aria-label="Catégories"></div>
-<div class="bulles" role="group" aria-label="Stories récentes"></div>
+<div class="cats" role="group" aria-label="Catégories"></div>
 <div class="carte" aria-live="polite"><p class="vide">Chargement…</p></div>
-</div><script>
+<h3 hidden>Publications précédentes</h3>
+<div class="prec"></div>
+</div>
+<script>
 (()=>{
 const PROFIL='https://www.instagram.com/biljap1/';
-const root=document.getElementById('actu'),bulles=root.querySelector('.bulles'),filtres=root.querySelector('.filtres'),carte=root.querySelector('.carte');
+const root=document.getElementById('actu'),cats=root.querySelector('.cats'),carte=root.querySelector('.carte'),prec=root.querySelector('.prec'),titrePrec=root.querySelector('h3');
 const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e};
 const iso=t=>new Date((t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
 const jour=d=>{if(isNaN(d))return'';const n=new Date(),h=new Date(n-864e5);
- return d.toDateString()===n.toDateString()?'Aujourd’hui':d.toDateString()===h.toDateString()?'Hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+ return d.toDateString()===n.toDateString()?'Aujourd’hui':d.toDateString()===h.toDateString()?'Hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
 const media=(f,mini)=>{if(/\.mp4$/i.test(f)){const v=el('video');v.src=f;v.playsInline=true;v.preload='metadata';
  if(mini){v.muted=true}else{v.controls=true}return v}
  const i=el('img');i.src=f;i.alt=mini?'':'Story Instagram de Biljap Soft';i.loading='lazy';return i};
 let INFOS={};
-const texte=x=>(INFOS[x.id]&&INFOS[x.id].titre)||(x.caption||'').replace(/#\S+/g,'').trim()||'Story du jour';
 const CATS={projet:'Projets',offre:'Offres',conseil:'Conseils'};
-const cat=x=>{if(INFOS[x.id]&&INFOS[x.id].categorie)return INFOS[x.id].categorie;const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
+const texte=x=>(INFOS[x.id]&&INFOS[x.id].titre)||(x.caption||'').replace(/#\S+/g,'').trim()||'Story du jour';
+const cat=x=>{if(INFOS[x.id]&&INFOS[x.id].categorie)return INFOS[x.id].categorie;
+ const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
  for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];return''};
-const vide=()=>{filtres.remove();bulles.remove();carte.replaceChildren(el('p','Les nouveautés arrivent bientôt.','vide'))};
+const vide=()=>{cats.remove();titrePrec.hidden=true;carte.replaceChildren(el('p','Les nouveautés arrivent bientôt.','vide'))};
 
-function montrer(x,b){
- bulles.querySelectorAll('.b').forEach(o=>o.setAttribute('aria-pressed',o===b));
+function carteDe(x){
  const d=iso(x.timestamp),m=el('div',null,'media');m.append(media(x.file,false));
  const k=el('a','Voir sur Instagram','btn-ig');k.href=PROFIL;k.target='_blank';k.rel='noopener';
  carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',jour(d))]),k)}
+function precedentes(l,courant){
+ const r=l.filter(x=>x!==courant).slice(0,8);
+ titrePrec.hidden=!r.length;
+ prec.replaceChildren(...r.map(x=>{const b=el('button',null,'p');b.type='button';
+  const t=el('span',null,'t');t.append(media(x.file,true));
+  const z=el('span',null,'x');z.append(el('strong',texte(x).slice(0,60)),el('small',jour(iso(x.timestamp))));
+  b.append(t,z);b.onclick=()=>{carteDe(x);precedentes(l,x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};return b}))}
 
 Promise.all([
  fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),
@@ -233,20 +244,16 @@ Promise.all([
  INFOS=inf&&typeof inf==='object'?inf:{};
  const tout=(Array.isArray(d)?d:[]).filter(x=>x.file);
  if(!tout.length)return vide();
- tout.forEach(x=>x.cat=cat(x));
- function liste(c){
-  const l=tout.filter(x=>!c||x.cat===c).slice(0,10);
-  filtres.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===(c||'Tout')));
-  bulles.replaceChildren();
-  if(!l.length){carte.replaceChildren(el('p','Pas encore de story dans cette catégorie.','vide'));return}
-  l.forEach(x=>{const b=el('button',null,'b');b.type='button';
-   const r=el('span',null,'r');r.append(media(x.file,true));
-   const j=jour(iso(x.timestamp))||'Story';b.append(r,el('span',j));
-   b.setAttribute('aria-label','Voir la story : '+j);
-   b.onclick=()=>montrer(x,b);bulles.append(b)});
-  montrer(l[0],bulles.firstChild)}
- ['Tout',...Object.values(CATS)].forEach(n=>{const b=el('button',n);b.type='button';b.onclick=()=>liste(n==='Tout'?'':n);filtres.append(b)});
- liste('')}).catch(vide);
+ const dernier=iso(tout[0].timestamp),recent=!isNaN(dernier)&&(Date.now()-dernier)<864e5;
+ const noms=[recent?'Aujourd’hui':'Récent',...Object.values(CATS)];
+ function choisir(n){
+  cats.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n));
+  const l=n===noms[0]?tout:tout.filter(x=>cat(x)===n);
+  if(!l.length){carte.replaceChildren(el('p','Pas encore de story dans cette catégorie.','vide'));precedentes([],null);return}
+  carteDe(l[0]);precedentes(l,l[0])}
+ noms.forEach(n=>{const b=el('button',null,'c');b.type='button';b.dataset.n=n;
+  b.append(el('span',n[0],'r'),el('span',n));b.onclick=()=>choisir(n);cats.append(b)});
+ choisir(noms[0])}).catch(vide);
 })();
 </script>
 </section>
