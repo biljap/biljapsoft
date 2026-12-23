@@ -118,11 +118,20 @@ try:
             reverse=True
         )
 
+        # Séparer les stories à garder et les plus anciennes à supprimer
+        stories_to_keep = updated_stories[:MAX_STORIES]
+        stories_to_delete = updated_stories[MAX_STORIES:]
+
+        for old_story in stories_to_delete:
+            old_file = BASE_DIR / old_story["file"]
+            if old_file.exists():
+                old_file.unlink()
+
         temp_file = JSON_FILE.with_suffix(".tmp")
 
         with open(temp_file, "w", encoding="utf-8") as f:
             json.dump(
-                updated_stories,
+                stories_to_keep,
                 f,
                 ensure_ascii=False,
                 indent=2
@@ -132,7 +141,7 @@ try:
 
         print(
             f"SUCCESS: {len(new_entries)} nouvelle(s) "
-            "story(ies) archivée(s)."
+            f"story(ies) archivée(s) ({len(stories_to_delete)} ancienne(s) supprimée(s))."
         )
     else:
         print("SUCCESS: Aucune nouvelle story à archiver.")
