@@ -324,31 +324,42 @@
   }
 
   // STORY ACTIVE : affichage en grand
-  function afficherStory(x) {
-    storyPreview.hidden = false;
+  
+function afficherStory(x) {
+  storyPreview.hidden = false;
 
-    const m = make('div', null, 'media');
-    m.append(media(x.file));
+  const m = make('div', null, 'media');
+  m.append(media(x.file));
 
-    const title = make(
-      'strong',
-      description(x)
-    );
+  const title = make(
+    'strong',
+    description(x)
+  );
 
-    const d = make('small', dateText(x));
+  const active = make(
+    'small',
+    'ACTIVE',
+    'story-active'
+  );
 
-    const link = make(
-      'a',
-      'Voir sur Instagram',
-      'btn-ig'
-    );
+  const link = make(
+    'a',
+    'Voir sur Instagram',
+    'btn-ig'
+  );
 
-    link.href = linkIG(x);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+  link.href = linkIG(x);
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
 
-    storyPreview.replaceChildren(m, title, d, link);
-  }
+  storyPreview.replaceChildren(
+    m,
+    title,
+    active,
+    link
+  );
+}
+
 
   // STORIES ARCHIVÉES : trois au départ
  
