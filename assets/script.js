@@ -301,27 +301,48 @@
             : IG
         );
 
-  function boutonPlus(button, list, batch) {
-    let visible = batch;
+  
+function boutonPlus(button, list, batch) {
+  let visible = batch;
 
-    function update() {
-      const elements = Array.from(list.children);
+  function update() {
+    const elements = Array.from(list.children);
 
-      elements.forEach((el, i) => {
-        el.hidden = i >= visible;
-      });
-
-      button.hidden = elements.length <= visible;
-      button.textContent = 'Voir plus';
-    }
-
-    button.addEventListener('click', () => {
-      visible = Math.min(visible + batch, MAX_ITEMS);
-      update();
+    elements.forEach((el, i) => {
+      el.hidden = i >= visible;
     });
 
-    return update;
+    // Le bouton disparaît si aucun contenu supplémentaire n'existe.
+    button.hidden = elements.length <= batch;
+
+    // Affiche Voir plus ou Voir moins.
+    button.textContent =
+      visible >= elements.length
+        ? 'Voir moins'
+        : 'Voir plus';
   }
+
+  button.addEventListener('click', () => {
+    const total = list.children.length;
+
+    if (visible >= total) {
+      // Revenir au nombre initial.
+      visible = batch;
+    } else {
+      // Charger le groupe suivant.
+      visible = Math.min(
+        visible + batch,
+        total,
+        MAX_ITEMS
+      );
+    }
+
+    update();
+  });
+
+  return update;
+}
+
 
   // STORY ACTIVE : affichage en grand
   
