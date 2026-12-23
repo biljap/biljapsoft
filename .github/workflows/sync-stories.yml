@@ -42,7 +42,7 @@ jobs:
           git config --local user.email "41898282+github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
 
-          git add assets/stories/ assets/social-media/
+          git add assets/stories/
 
           if ! git diff --cached --quiet; then
             git commit -m "Archivage automatique stories, posts et reels Instagram"
