@@ -361,5 +361,11 @@ footer b{color:#fff;font-family:Manrope,sans-serif}
   display: none;
 }
 
+.story-active {
+  color: #16A34A !important;
+  background: rgba(22, 163, 74, 0.12) !important;
+  border: 1px solid #16A34A;
+}
+
 
 
