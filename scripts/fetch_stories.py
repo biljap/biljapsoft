@@ -9,6 +9,7 @@ IG_USER_ID = os.environ["IG_USER_ID"]
 ACCESS_TOKEN = os.environ["IG_ACCESS_TOKEN"]
 
 API_VERSION = "v27.0"
+MAX_STORIES = 40  # Nombre maximum de stories à conserver
 BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_DIR = BASE_DIR / "assets" / "stories"
 JSON_FILE = MEDIA_DIR / "stories.json"
