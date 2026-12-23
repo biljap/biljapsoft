@@ -410,30 +410,45 @@ function afficherStories(items) {
   }
 
   // REELS : deux colonnes
-  function afficherReels(items) {
-    reelsList.replaceChildren();
 
-    items.forEach(x => {
-      const card = make('article', null, 'reel-card');
+function afficherReels(items) {
+  reelsList.replaceChildren();
 
-      const thumb = make('div', null, 'reel-media');
-      thumb.append(media(x.file, true));
+  items.forEach(x => {
+    const card = make('article', null, 'reel-card');
 
-      const play = make('span', '▶', 'reel-play');
-      thumb.append(play);
+    const thumb = make('div', null, 'reel-media');
 
-      const title = make('strong', description(x));
-      const d = make('small', dateText(x));
+    // Véritable lecteur vidéo intégré au site.
+    const video = media(x.file, false);
 
-      const link = make('a', 'Voir le Reel', 'btn-ig');
-      link.href = linkIG(x);
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
+    video.controls = true;
+    video.muted = false;
+    video.playsInline = true;
+    video.preload = 'metadata';
 
-      card.append(thumb, title, d, link);
-      reelsList.append(card);
-    });
-  }
+    thumb.append(video);
+
+    const title = make(
+      'strong',
+      description(x)
+    );
+
+    const d = make(
+      'small',
+      dateText(x)
+    );
+
+    card.append(
+      thumb,
+      title,
+      d
+    );
+
+    reelsList.append(card);
+  });
+}
+
 
   // PUBLICATIONS : légende au-dessus de l'image
   function afficherPosts(items) {
