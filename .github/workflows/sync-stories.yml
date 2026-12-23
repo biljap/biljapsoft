@@ -1,9 +1,8 @@
-name: Synchroniser les Stories Instagram
+name: Synchroniser les Stories et Posts Instagram
 
 on:
   schedule:
     - cron: '0 */4 * * *'
-
   workflow_dispatch:
 
 concurrency:
@@ -32,7 +31,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
 
-      - name: Synchroniser les stories Instagram
+      - name: Synchroniser les contenus Instagram
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_ID }}
@@ -43,10 +42,10 @@ jobs:
           git config --local user.email "41898282+github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
 
-          git add assets/stories/
+          git add assets/stories/ assets/social-media/
 
           if ! git diff --cached --quiet; then
-            git commit -m "Archivage automatique des stories Instagram"
+            git commit -m "Archivage automatique stories, posts et reels Instagram"
             git push
           else
             echo "Aucune modification à sauvegarder."
