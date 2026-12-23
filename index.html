@@ -174,125 +174,12 @@
   </div>
 </header>
 <main>
-<!-- SECTION STORIES : coller juste avant <section id="services"> -->
-<section id="actu" aria-labelledby="actu-titre">
-<style>
-#actu{background:#051C24;color:#fff;padding:56px 20px}
-#actu .in{max-width:520px;margin:auto}
-#actu h2{color:#fff;font-size:clamp(26px,7vw,34px);margin:0 0 22px}
-#actu h3{color:#fff;font-size:17px;margin:26px 0 12px}
-#actu .cats{display:flex;justify-content:space-between;gap:8px;margin-bottom:22px}
-#actu .c{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:0}
-#actu .c .r{width:68px;height:68px;border-radius:50%;border:3px solid #007198;box-sizing:border-box;background:#0E3644;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
-#actu .c[aria-pressed=true] .r{border-color:#04BBFF}
-#actu .carte{background:#0B2A35;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:12px}
-#actu .media{border-radius:12px;overflow:hidden;background:#14495C;aspect-ratio:4/5;display:flex}
-#actu .media>*{width:100%;height:100%;object-fit:cover}
-#actu .carte strong{font-size:17px;padding:0 4px}
-#actu .carte small{color:#A9C3CC;padding:0 4px;margin-top:-6px}
-#actu .btn-ig{background:#04BBFF;color:#051C24;border-radius:10px;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none}
-#actu .prec{display:flex;flex-direction:column;gap:10px}
-#actu .p{display:flex;gap:12px;align-items:center;background:#0B2A35;border:0;border-radius:14px;padding:12px;color:#fff;font:inherit;text-align:left;cursor:pointer;width:100%}
-#actu .p .t{width:64px;height:64px;border-radius:10px;overflow:hidden;background:#14495C;flex:none}
-#actu .p .t>*{width:100%;height:100%;object-fit:cover;pointer-events:none}
-#actu .p span.x{display:flex;flex-direction:column;gap:4px}
-#actu .p small{color:#A9C3CC}
-#actu .banniere{border-radius:12px;overflow:hidden;background:#14495C}
-#actu .banniere img{width:100%;height:auto;display:block}
-#actu .btn-ig.sec{background:none;border:1px solid #04BBFF;color:#04BBFF}
-#actu .rang{margin-top:8px}
-#actu .rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
-#actu .rail::-webkit-scrollbar{display:none}
-#actu .v{flex:none;width:112px;background:none;border:0;color:#fff;font:inherit;font-size:12px;text-align:left;cursor:pointer;padding:0;display:flex;flex-direction:column;gap:6px}
-#actu .v .t{position:relative;width:112px;height:140px;border-radius:12px;overflow:hidden;background:#14495C}
-#actu .v .t>img,#actu .v .t>video{width:100%;height:100%;object-fit:cover;pointer-events:none}
-#actu .v .t i{position:absolute;right:6px;bottom:6px;background:rgba(5,28,36,.75);border-radius:99px;font-style:normal;font-size:11px;padding:3px 7px}
-#actu .rail.grille{flex-wrap:wrap;overflow:visible}
-#actu [hidden]{display:none!important}
-#actu .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#actu .gr.un{grid-template-columns:1fr}
-#actu .gr .v{width:100%}
-#actu .gr .v .t{width:100%;height:auto;aspect-ratio:4/5}
-#actu .gr.un .v .t{aspect-ratio:1/1}
-#actu .plus{width:100%;margin-top:12px;font:inherit;font-weight:700;cursor:pointer;box-sizing:border-box}
-#actu .vide{color:#A9C3CC}
-</style>
 <div class="in">
-<h2 id="actu-titre">Du nouveau chez Biljap</h2>
-<div class="cats" role="group" aria-label="Catégories"></div>
-<div class="carte" aria-live="polite"><p class="vide">Chargement…</p></div>
-<div class="rangs"></div>
+  <h2 id="actu-titre">Du nouveau chez Biljap</h2>
+  <div class="cats" role="group" aria-label="Catégories"></div>
+  <div class="carte" aria-live="polite"><p class="vide">Chargement…</p></div>
+  <div class="rangs"></div>
 </div>
-<script>
-(()=>{
-const PROFIL='https://www.instagram.com/biljap1/';
-const root=document.getElementById('actu'),cats=root.querySelector('.cats'),carte=root.querySelector('.carte'),rangs=root.querySelector('.rangs');
-const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e};
-const iso=t=>new Date((t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
-const jour=d=>{if(isNaN(d))return'';const n=new Date(),h=new Date(n-864e5);
- return d.toDateString()===n.toDateString()?'Aujourd’hui':d.toDateString()===h.toDateString()?'Hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
-const media=(f,mini)=>{if(/\.mp4$/i.test(f)){const v=el('video');v.src=f;v.playsInline=true;v.preload='metadata';
- if(mini){v.muted=true}else{v.controls=true}return v}
- const i=el('img');i.src=f;i.alt=mini?'':'Story Instagram de Biljap Soft';i.loading='lazy';return i};
-const CATS={projet:'Projets',offre:'Offres',conseil:'Conseils'};
-const texte=x=>(x.caption||'').replace(/#\S+/g,'').trim()||'Story du jour';
-const cat=x=>{
- const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
- for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];return''};
-const banniere=()=>{const m=el('div',null,'banniere'),i=el('img');i.src='assets/banniere-biljap.svg';i.alt='Biljap Soft';i.onerror=()=>m.remove();m.append(i);
- const a=el('a','Demander un devis','btn-ig');a.href='https://wa.me/243899829244?text=Bonjour%20Biljap%2C%20je%20souhaite%20un%20devis.';a.target='_blank';a.rel='noopener';
- const b=el('a','Voir nos services','btn-ig sec');b.href='#services';
- return [m,el('strong','Des visuels qui font remarquer votre marque'),el('small','Logos, visuels, vidéos et sites web à Lubumbashi.'),a,b]};
-const vide=()=>{cats.remove();rangs.remove();carte.replaceChildren(...banniere())};
-
-function carteDe(x){
- const d=iso(x.timestamp),m=el('div',null,'media');m.append(media(x.file,false));
- const k=el('a','Voir sur Instagram','btn-ig');k.href=(x.source==='post'&&/^https:\/\//.test(x.permalink||''))?x.permalink:PROFIL;k.target='_blank';k.rel='noopener';
- carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',jour(d))]),k)}
-function rangees(tout){
- const groupes=[['Stories récentes',tout.filter(x=>x.source!=='post')],['Reels',tout.filter(x=>x.source==='post'&&x.type==='VIDEO')],['Posts',tout.filter(x=>x.source==='post'&&x.type!=='VIDEO')]];
- const tuile=(x,nom)=>{const b=el('button',null,'v');b.type='button';
-  const t=el('span',null,'t');t.append(media(x.file,true));if(x.type==='VIDEO')t.append(el('i','▶'));
-  b.append(t,el('span',jour(iso(x.timestamp))||nom));
-  b.setAttribute('aria-label',nom+' : '+(jour(iso(x.timestamp))||''));
-  b.onclick=()=>{cats.querySelectorAll('.c').forEach(c=>c.setAttribute('aria-pressed','false'));carteDe(x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};
-  return b};
- rangs.replaceChildren(...groupes.map(([nom,l])=>{
-  if(!l.length&&nom==='Stories récentes')return '';
-  const s=el('div',null,'rang');s.append(el('h3',nom));
-  if(!l.length){s.append(el('p','Nos '+nom+' arrivent ici bientôt.','vide'));return s}
-  if(nom==='Stories récentes'){const r=el('div',null,'rail grille');l.forEach(x=>r.append(tuile(x,nom)));s.append(r);return s}
-  const n0=nom==='Reels'?2:1,g=el('div',null,nom==='Posts'?'gr un':'gr');
-  l.slice(0,12).forEach((x,i)=>{const b=tuile(x,nom);if(i>=n0)b.hidden=true;g.append(b)});
-  s.append(g);
-  if(l.length>n0){const p=el('button','Voir plus','btn-ig sec plus');p.type='button';p.setAttribute('aria-expanded','false');
-   p.onclick=()=>{const ouvert=p.getAttribute('aria-expanded')==='true';
-    g.querySelectorAll('.v').forEach((b,i)=>{if(i>=n0)b.hidden=ouvert});
-    g.classList.toggle('un',ouvert&&nom==='Posts');
-    p.setAttribute('aria-expanded',String(!ouvert));p.textContent=ouvert?'Voir plus':'Voir moins'};
-   s.append(p)}
-  return s}).filter(Boolean))}
-
-fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- const tout=(Array.isArray(d)?d:[]).filter(x=>x.file);
- if(!tout.length)return vide();
- const hist=tout.filter(x=>x.source!=='post');
- const dernier=iso(hist[0]?hist[0].timestamp:''),recent=!isNaN(dernier)&&(Date.now()-dernier)<864e5;
- const noms=['Aujourd’hui',...Object.values(CATS)];
- function choisir(n){
-  cats.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n));
-  if(n===noms[0]&&!recent){carte.replaceChildren(...banniere());return}
-  const l=n===noms[0]?hist:tout.filter(x=>cat(x)===n);
-  if(!l.length){carte.replaceChildren(el('p','Pas encore de story dans cette catégorie.','vide'));return}
-  carteDe(l[0])}
- noms.forEach(n=>{const b=el('button',null,'c');b.type='button';b.dataset.n=n;
-  b.append(el('span',n[0],'r'),el('span',n));b.onclick=()=>choisir(n);cats.append(b)});
- rangees(tout);
- choisir(noms[0])}).catch(vide);
-})();
-</script>
-</section>
-
 <section id="services">
   <div class="wrap">
     <h2>Nos services</h2>
