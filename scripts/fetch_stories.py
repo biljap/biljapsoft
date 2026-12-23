@@ -9,7 +9,7 @@ IG_USER_ID = os.environ["IG_USER_ID"]
 ACCESS_TOKEN = os.environ["IG_ACCESS_TOKEN"]
 
 API_VERSION = "v27.0"
-MAX_STORIES = 40   # stories conservées
+MAX_STORIES = 200  # stories conservées
 MAX_POSTS = 30     # publications et reels conservés
 BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_DIR = BASE_DIR / "assets" / "stories"
