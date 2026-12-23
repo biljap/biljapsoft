@@ -200,19 +200,25 @@
 #actu .banniere{border-radius:12px;overflow:hidden;background:#14495C}
 #actu .banniere img{width:100%;height:auto;display:block}
 #actu .btn-ig.sec{background:none;border:1px solid #04BBFF;color:#04BBFF}
+#actu .rang{margin-top:8px}
+#actu .rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+#actu .rail::-webkit-scrollbar{display:none}
+#actu .v{flex:none;width:112px;background:none;border:0;color:#fff;font:inherit;font-size:12px;text-align:left;cursor:pointer;padding:0;display:flex;flex-direction:column;gap:6px}
+#actu .v .t{position:relative;width:112px;height:140px;border-radius:12px;overflow:hidden;background:#14495C}
+#actu .v .t>img,#actu .v .t>video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#actu .v .t i{position:absolute;right:6px;bottom:6px;background:rgba(5,28,36,.75);border-radius:99px;font-style:normal;font-size:11px;padding:3px 7px}
 #actu .vide{color:#A9C3CC}
 </style>
 <div class="in">
 <h2 id="actu-titre">Du nouveau chez Biljap</h2>
 <div class="cats" role="group" aria-label="Catégories"></div>
 <div class="carte" aria-live="polite"><p class="vide">Chargement…</p></div>
-<h3 hidden>Publications précédentes</h3>
-<div class="prec"></div>
+<div class="rangs"></div>
 </div>
 <script>
 (()=>{
 const PROFIL='https://www.instagram.com/biljap1/';
-const root=document.getElementById('actu'),cats=root.querySelector('.cats'),carte=root.querySelector('.carte'),prec=root.querySelector('.prec'),titrePrec=root.querySelector('h3');
+const root=document.getElementById('actu'),cats=root.querySelector('.cats'),carte=root.querySelector('.carte'),rangs=root.querySelector('.rangs');
 const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e};
 const iso=t=>new Date((t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
 const jour=d=>{if(isNaN(d))return'';const n=new Date(),h=new Date(n-864e5);
@@ -230,19 +236,23 @@ const banniere=()=>{const m=el('div',null,'banniere'),i=el('img');i.src='assets/
  const a=el('a','Demander un devis','btn-ig');a.href='https://wa.me/243899829244?text=Bonjour%20Biljap%2C%20je%20souhaite%20un%20devis.';a.target='_blank';a.rel='noopener';
  const b=el('a','Voir nos services','btn-ig sec');b.href='#services';
  return [m,el('strong','Des visuels qui font remarquer votre marque'),el('small','Logos, visuels, vidéos et sites web à Lubumbashi.'),a,b]};
-const vide=()=>{cats.remove();titrePrec.hidden=true;carte.replaceChildren(...banniere())};
+const vide=()=>{cats.remove();rangs.remove();carte.replaceChildren(...banniere())};
 
 function carteDe(x){
  const d=iso(x.timestamp),m=el('div',null,'media');m.append(media(x.file,false));
  const k=el('a','Voir sur Instagram','btn-ig');k.href=(x.source==='post'&&/^https:\/\//.test(x.permalink||''))?x.permalink:PROFIL;k.target='_blank';k.rel='noopener';
  carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',jour(d))]),k)}
-function precedentes(l,courant){
- const r=l.filter(x=>x!==courant).slice(0,8);
- titrePrec.hidden=!r.length;
- prec.replaceChildren(...r.map(x=>{const b=el('button',null,'p');b.type='button';
-  const t=el('span',null,'t');t.append(media(x.file,true));
-  const z=el('span',null,'x');z.append(el('strong',texte(x).slice(0,60)),el('small',jour(iso(x.timestamp))));
-  b.append(t,z);b.onclick=()=>{carteDe(x);precedentes(l,x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};return b}))}
+function rangees(tout){
+ const groupes=[['Stories récentes',tout.filter(x=>x.source!=='post')],['Reels',tout.filter(x=>x.source==='post'&&x.type==='VIDEO')],['Posts',tout.filter(x=>x.source==='post'&&x.type!=='VIDEO')]];
+ rangs.replaceChildren(...groupes.filter(g=>g[1].length).map(([nom,l])=>{
+  const s=el('div',null,'rang'),rail=el('div',null,'rail');s.append(el('h3',nom),rail);
+  l.slice(0,12).forEach(x=>{const b=el('button',null,'v');b.type='button';
+   const t=el('span',null,'t');t.append(media(x.file,true));if(x.type==='VIDEO')t.append(el('i','▶'));
+   b.append(t,el('span',jour(iso(x.timestamp))||nom));
+   b.setAttribute('aria-label',nom+' : '+(jour(iso(x.timestamp))||''));
+   b.onclick=()=>{cats.querySelectorAll('.c').forEach(c=>c.setAttribute('aria-pressed','false'));carteDe(x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};
+   rail.append(b)});
+  return s}))}
 
 Promise.all([
  fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),
@@ -256,12 +266,13 @@ Promise.all([
  const noms=['Aujourd’hui',...Object.values(CATS)];
  function choisir(n){
   cats.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n));
-  if(n===noms[0]&&!recent){carte.replaceChildren(...banniere());precedentes(hist,null);return}
+  if(n===noms[0]&&!recent){carte.replaceChildren(...banniere());return}
   const l=n===noms[0]?hist:tout.filter(x=>cat(x)===n);
-  if(!l.length){carte.replaceChildren(el('p','Pas encore de story dans cette catégorie.','vide'));precedentes([],null);return}
-  carteDe(l[0]);precedentes(l,l[0])}
+  if(!l.length){carte.replaceChildren(el('p','Pas encore de story dans cette catégorie.','vide'));return}
+  carteDe(l[0])}
  noms.forEach(n=>{const b=el('button',null,'c');b.type='button';b.dataset.n=n;
   b.append(el('span',n[0],'r'),el('span',n));b.onclick=()=>choisir(n);cats.append(b)});
+ rangees(tout);
  choisir(noms[0])}).catch(vide);
 })();
 </script>
