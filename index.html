@@ -207,6 +207,9 @@
 #actu .v .t{position:relative;width:112px;height:140px;border-radius:12px;overflow:hidden;background:#14495C}
 #actu .v .t>img,#actu .v .t>video{width:100%;height:100%;object-fit:cover;pointer-events:none}
 #actu .v .t i{position:absolute;right:6px;bottom:6px;background:rgba(5,28,36,.75);border-radius:99px;font-style:normal;font-size:11px;padding:3px 7px}
+#actu .rail.grille{flex-wrap:wrap;overflow:visible}
+#actu .liens{display:flex;gap:10px}
+#actu .liens a{flex:1}
 #actu .vide{color:#A9C3CC}
 </style>
 <div class="in">
@@ -226,10 +229,9 @@ const jour=d=>{if(isNaN(d))return'';const n=new Date(),h=new Date(n-864e5);
 const media=(f,mini)=>{if(/\.mp4$/i.test(f)){const v=el('video');v.src=f;v.playsInline=true;v.preload='metadata';
  if(mini){v.muted=true}else{v.controls=true}return v}
  const i=el('img');i.src=f;i.alt=mini?'':'Story Instagram de Biljap Soft';i.loading='lazy';return i};
-let INFOS={};
 const CATS={projet:'Projets',offre:'Offres',conseil:'Conseils'};
-const texte=x=>(INFOS[x.id]&&INFOS[x.id].titre)||(x.caption||'').replace(/#\S+/g,'').trim()||'Story du jour';
-const cat=x=>{if(INFOS[x.id]&&INFOS[x.id].categorie)return INFOS[x.id].categorie;
+const texte=x=>(x.caption||'').replace(/#\S+/g,'').trim()||'Story du jour';
+const cat=x=>{
  const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
  for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];return''};
 const banniere=()=>{const m=el('div',null,'banniere'),i=el('img');i.src='assets/banniere-biljap.svg';i.alt='Biljap Soft';i.onerror=()=>m.remove();m.append(i);
@@ -242,23 +244,26 @@ function carteDe(x){
  const d=iso(x.timestamp),m=el('div',null,'media');m.append(media(x.file,false));
  const k=el('a','Voir sur Instagram','btn-ig');k.href=(x.source==='post'&&/^https:\/\//.test(x.permalink||''))?x.permalink:PROFIL;k.target='_blank';k.rel='noopener';
  carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',jour(d))]),k)}
+const FB='https://www.facebook.com/share/19TpGvCeK1/?mibextid=wwXIfr';
 function rangees(tout){
  const groupes=[['Stories récentes',tout.filter(x=>x.source!=='post')],['Reels',tout.filter(x=>x.source==='post'&&x.type==='VIDEO')],['Posts',tout.filter(x=>x.source==='post'&&x.type!=='VIDEO')]];
- rangs.replaceChildren(...groupes.filter(g=>g[1].length).map(([nom,l])=>{
-  const s=el('div',null,'rang'),rail=el('div',null,'rail');s.append(el('h3',nom),rail);
-  l.slice(0,12).forEach(x=>{const b=el('button',null,'v');b.type='button';
+ rangs.replaceChildren(...groupes.map(([nom,l])=>{
+  if(!l.length&&nom==='Stories récentes')return '';
+  const s=el('div',null,'rang');s.append(el('h3',nom));
+  if(!l.length){
+   s.append(el('p','Nos '+nom+' arrivent ici bientôt. En attendant, retrouvez-les sur nos pages.','vide'));
+   const w=el('div',null,'liens'),i=el('a','Instagram','btn-ig'),f=el('a','Facebook','btn-ig sec');
+   i.href=PROFIL;f.href=FB;[i,f].forEach(a=>{a.target='_blank';a.rel='noopener';w.append(a)});s.append(w);return s}
+  const rail=el('div',null,nom==='Stories récentes'?'rail grille':'rail');
+  (nom==='Stories récentes'?l:l.slice(0,12)).forEach(x=>{const b=el('button',null,'v');b.type='button';
    const t=el('span',null,'t');t.append(media(x.file,true));if(x.type==='VIDEO')t.append(el('i','▶'));
    b.append(t,el('span',jour(iso(x.timestamp))||nom));
    b.setAttribute('aria-label',nom+' : '+(jour(iso(x.timestamp))||''));
    b.onclick=()=>{cats.querySelectorAll('.c').forEach(c=>c.setAttribute('aria-pressed','false'));carteDe(x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};
    rail.append(b)});
-  return s}))}
+  s.append(rail);return s}).filter(Boolean))}
 
-Promise.all([
- fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),
- fetch('assets/infos-stories.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
-]).then(([d,inf])=>{
- INFOS=inf&&typeof inf==='object'?inf:{};
+fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  const tout=(Array.isArray(d)?d:[]).filter(x=>x.file);
  if(!tout.length)return vide();
  const hist=tout.filter(x=>x.source!=='post');
