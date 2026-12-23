@@ -216,6 +216,7 @@
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();
 
+
 /* Biljap Soft - Stories, Reels et Publications */
 (() => {
   'use strict';
@@ -226,7 +227,6 @@
   const storiesList = root.querySelector('#stories-list');
   const reelsList = root.querySelector('#reels-list');
   const postsList = root.querySelector('#posts-list');
-
   const storyPreview = root.querySelector('#story-preview');
 
   const storiesMore = root.querySelector('#stories-more');
@@ -234,6 +234,7 @@
   const postsMore = root.querySelector('#posts-more');
 
   const IG = 'https://instagram.com/biljap1';
+  const MAX_ITEMS = 40;
 
   const make = (tag, text, cls) => {
     const e = document.createElement(tag);
@@ -251,16 +252,17 @@
 
   const dateText = x => {
     const d = date(x);
-    if (isNaN(d)) return '';
+    if (isNaN(d.getTime())) return '';
 
     return d.toLocaleDateString('fr-FR', {
       day: 'numeric',
-      month: 'long'
+      month: 'long',
+      year: 'numeric'
     });
   };
 
   const media = (file, mini = false) => {
-    if (/\.mp4$/i.test(file || '')) {
+    if (/\.mp4(?:$|\?)/i.test(file || '')) {
       const v = make('video');
       v.src = file;
       v.playsInline = true;
@@ -280,18 +282,23 @@
   const description = x =>
     (x.caption || '')
       .replace(/#\S+/g, '')
-      .trim()
-      .slice(0, 100) ||
-    (x.format === 'reel'
-      ? 'Reel Biljap Soft'
-      : 'Actualité Biljap Soft');
+      .trim() || (
+        x.format === 'reel'
+          ? 'Reel Biljap Soft'
+          : 'Actualité Biljap Soft'
+      );
 
   const linkIG = x =>
-    /^https:\/\/www\.instagram\.com\//.test(x.permalink || '')
+    /^https:\/\/(www\.)?instagram\.com\//.test(x.permalink || '')
       ? x.permalink
-      : (x.links && /^https:\/\/www\.instagram\.com\//.test(x.links.instagram || '')
-          ? x.links.instagram
-          : IG);
+      : (
+          x.links &&
+          /^https:\/\/(www\.)?instagram\.com\//.test(
+            x.links.instagram || ''
+          )
+            ? x.links.instagram
+            : IG
+        );
 
   function boutonPlus(button, list, batch) {
     let visible = batch;
@@ -303,55 +310,67 @@
         el.hidden = i >= visible;
       });
 
-      const reste = elements.length > visible;
-      button.hidden = !reste;
-
-      if (!reste) return;
-
+      button.hidden = elements.length <= visible;
       button.textContent = 'Voir plus';
     }
 
     button.addEventListener('click', () => {
-      visible += batch;
+      visible = Math.min(visible + batch, MAX_ITEMS);
       update();
     });
 
     return update;
   }
 
-  // STORIES : présentation circulaire conservée
+  // STORY ACTIVE : affichage en grand
   function afficherStory(x) {
     storyPreview.hidden = false;
 
     const m = make('div', null, 'media');
     m.append(media(x.file));
 
-    const title = make('strong', description(x));
+    const title = make(
+      'strong',
+      description(x)
+    );
+
     const d = make('small', dateText(x));
 
-    const link = make('a', 'Voir sur Instagram', 'btn-ig');
+    const link = make(
+      'a',
+      'Voir sur Instagram',
+      'btn-ig'
+    );
+
     link.href = linkIG(x);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
 
     storyPreview.replaceChildren(m, title, d, link);
-
-    storyPreview.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest'
-    });
   }
 
+  // STORIES ARCHIVÉES : trois au départ
   function afficherStories(items) {
+    storiesList.replaceChildren();
+
     items.forEach(x => {
       const btn = make('button', null, 'c');
       btn.type = 'button';
-      btn.setAttribute('aria-label', 'Voir la story : ' + description(x));
+
+      btn.setAttribute(
+        'aria-label',
+        'Voir la story : ' + description(x)
+      );
+
+      btn.setAttribute('aria-pressed', 'false');
 
       const rond = make('span', null, 'r');
       rond.append(media(x.file, true));
 
-      btn.append(rond, make('span', dateText(x) || 'Story'));
+      btn.append(
+        rond,
+        make('span', dateText(x) || 'Story')
+      );
 
       btn.addEventListener('click', () => {
         storiesList.querySelectorAll('.c').forEach(b => {
@@ -366,8 +385,10 @@
     });
   }
 
-  // REELS : cartes horizontales
+  // REELS : deux colonnes
   function afficherReels(items) {
+    reelsList.replaceChildren();
+
     items.forEach(x => {
       const card = make('article', null, 'reel-card');
 
@@ -390,29 +411,40 @@
     });
   }
 
-  // PUBLICATIONS : une carte par ligne
+  // PUBLICATIONS : légende au-dessus de l'image
   function afficherPosts(items) {
+    postsList.replaceChildren();
+
     items.forEach(x => {
-      const btn = make('a', null, 'p');
-      btn.href = linkIG(x);
-      btn.target = '_blank';
-      btn.rel = 'noopener noreferrer';
+      const card = make('article', null, 'post-card');
 
-      const thumb = make('span', null, 't');
-      thumb.append(media(x.file, true));
-
-      const infos = make('span', null, 'x');
-      infos.append(
-        make('strong', description(x)),
-        make('small', dateText(x) + ' · Publication')
+      const caption = make(
+        'p',
+        x.caption || 'Publication Biljap Soft',
+        'post-caption'
       );
 
-      btn.append(thumb, infos);
-      postsList.append(btn);
+      const image = make('div', null, 'post-media');
+      image.append(media(x.file));
+
+      const d = make('small', dateText(x));
+
+      const link = make(
+        'a',
+        'Voir la publication sur Instagram',
+        'btn-ig'
+      );
+
+      link.href = linkIG(x);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+
+      card.append(caption, image, d, link);
+      postsList.append(card);
     });
   }
 
-  // Chargement des données
+  // CHARGEMENT DES ARCHIVES JSON
   fetch('assets/stories/stories.json', {
     cache: 'no-store'
   })
@@ -424,65 +456,101 @@
     })
     .then(data => {
       const all = (Array.isArray(data) ? data : [])
-        .filter(x => x.file)
+        .filter(x => x && x.file)
         .sort((a, b) => date(b) - date(a));
 
-      const stories = all.filter(x => x.source !== 'post');
+      const stories = all.filter(x =>
+        x.source !== 'post'
+      ).slice(0, MAX_ITEMS);
 
       const reels = all.filter(x =>
         x.source === 'post' &&
         x.format === 'reel'
-      );
+      ).slice(0, MAX_ITEMS);
 
       const posts = all.filter(x =>
         x.source === 'post' &&
         x.format !== 'reel'
-      );
+      ).slice(0, MAX_ITEMS);
 
-      afficherStories(stories);
-      afficherReels(reels);
-      afficherPosts(posts);
+      // Story la plus récente en grand.
+      if (stories.length) {
+        afficherStory(stories[0]);
 
-      const updateStories = boutonPlus(
-        storiesMore, storiesList, 3
-      );
+        // Les autres Stories apparaissent en dessous.
+        afficherStories(stories.slice(1));
 
-      const updateReels = boutonPlus(
-        reelsMore, reelsList, 2
-      );
+        const updateStories = boutonPlus(
+          storiesMore,
+          storiesList,
+          3
+        );
 
-      const updatePosts = boutonPlus(
-        postsMore, postsList, 1
-      );
-
-      updateStories();
-      updateReels();
-      updatePosts();
-
-      if (!stories.length) {
+        updateStories();
+      } else {
         storiesList.append(
-          make('p', 'Aucune story récente disponible.', 'vide')
+          make('p', 'Aucune story disponible.', 'vide')
         );
+        storiesMore.hidden = true;
       }
 
-      if (!reels.length) {
+      // Reels : deux au départ.
+      if (reels.length) {
+        afficherReels(reels);
+
+        const updateReels = boutonPlus(
+          reelsMore,
+          reelsList,
+          2
+        );
+
+        updateReels();
+      } else {
         reelsList.append(
-          make('p', 'Aucun Reel disponible pour le moment.', 'vide')
+          make('p', 'Aucun Reel disponible.', 'vide')
         );
+        reelsMore.hidden = true;
       }
 
-      if (!posts.length) {
+      // Publications : une au départ.
+      if (posts.length) {
+        afficherPosts(posts);
+
+        const updatePosts = boutonPlus(
+          postsMore,
+          postsList,
+          1
+        );
+
+        updatePosts();
+      } else {
         postsList.append(
           make('p', 'Aucune publication disponible.', 'vide')
         );
+        postsMore.hidden = true;
       }
     })
     .catch(error => {
-      console.error('Biljap Soft actualités :', error);
+      console.error(
+        'Biljap Soft actualités :',
+        error
+      );
 
       storiesList.append(
-        make('p', 'Impossible de charger les actualités.', 'vide')
+        make('p', 'Impossible de charger les Stories.', 'vide')
       );
+
+      reelsList.append(
+        make('p', 'Impossible de charger les Reels.', 'vide')
+      );
+
+      postsList.append(
+        make('p', 'Impossible de charger les publications.', 'vide')
+      );
+
+      storiesMore.hidden = true;
+      reelsMore.hidden = true;
+      postsMore.hidden = true;
     });
 
 })();
