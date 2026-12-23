@@ -540,6 +540,16 @@ if (stories.length) {
 
   // Les Stories précédentes apparaissent sous la grande Story.
   afficherStories(stories.slice(1));
+  
+const updateStories = boutonPlus(
+  storiesMore,
+  storiesList,
+  3
+);
+
+updateStories();
+
+  
 
   if (stories.length > 1) {
     const updateStories = boutonPlus(
