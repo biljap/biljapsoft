@@ -19,7 +19,9 @@
 (()=>{
 const PROFIL_IG='https://instagram.com';
 const PROFIL_FB='https://facebook.com';
-const root=document.getElementById('actu'),cats=root.querySelector('.cats'),carte=root.querySelector('.carte'),rangs=root.querySelector('.rangs');
+const root = document.getElementById('actu');
+if (!root) return;
+const cats = root.querySelector('.cats'), carte = root.querySelector('.carte'), rangs = root.querySelector('.rangs');
 const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e};
 const iso=t=>new Date((t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
 
