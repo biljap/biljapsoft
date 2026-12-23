@@ -320,3 +320,46 @@ footer b{color:#fff;font-family:Manrope,sans-serif}
   margin-top: 0;
 }
 
+/* STORY ACTIVE */
+#actu .story-active {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 12px;
+  margin: 0 4px;
+  border-radius: 20px;
+  background: rgba(4, 187, 255, .15);
+  color: #04BBFF;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* LECTEUR REELS INTEGRE */
+#actu .reel-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #051C24;
+}
+
+#actu .reel-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #051C24;
+  pointer-events: auto;
+}
+
+#actu .reel-card {
+  min-width: 0;
+}
+
+#actu .reel-card .btn-ig {
+  display: none;
+}
+
+
+
