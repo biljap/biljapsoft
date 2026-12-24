@@ -1,5 +1,15 @@
 [
   {
+    "id": "17969242242250060",
+    "type": "IMAGE",
+    "source": "story",
+    "file": "assets/stories/17969242242250060.jpg",
+    "caption": "",
+    "timestamp": "2026-12-24T22:00:29+0000",
+    "archived_at": "2026-12-24T22:10:20.054632+00:00",
+    "active": true
+  },
+  {
     "id": "18387236260215797",
     "type": "IMAGE",
     "source": "story",
