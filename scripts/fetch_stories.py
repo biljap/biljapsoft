@@ -15,12 +15,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_DIR = BASE_DIR / "assets" / "stories"
 JSON_FILE = MEDIA_DIR / "stories.json"
 
-# Liens vers vos autres réseaux sociaux (à personnaliser avec vos URL exactes)
-OTHER_PROFILES = {
-    "facebook": "https://facebook.com",
-    "tiktok": "https://tiktok.com",
-}
-
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 BASE = f"https://graph.facebook.com/{API_VERSION}/{IG_USER_ID}"
@@ -41,6 +35,7 @@ if not isinstance(archive, list):
 existing_ids = {s["id"] for s in archive}
 session = requests.Session()
 new_entries = []
+actifs = set()
 
 
 def lire(endpoint, fields, limite=None):
@@ -60,7 +55,7 @@ def lire(endpoint, fields, limite=None):
             raise RuntimeError(res["error"])
         yield from res.get("data", [])
         url = res.get("paging", {}).get("next")
-        if limite:
+        if limite:  # une seule page pour les publications
             break
 
 
@@ -68,68 +63,64 @@ def archiver(item, source):
     item_id = item["id"]
     if item_id in existing_ids:
         return
-
-    raw_media_url = item.get("media_url")
-    # Secours : si media_url est absent (ex: Reel avec musique sous licence), on prend thumbnail_url
-    download_url = raw_media_url or item.get("thumbnail_url")
+    media_url = item.get("media_url")
     media_type = item.get("media_type", "").upper()
-
-    if media_type == "VIDEO" and raw_media_url:
+    if media_type == "VIDEO":
         ext = "mp4"
-    elif media_type in ("IMAGE", "CAROUSEL_ALBUM") or (media_type == "VIDEO" and not raw_media_url):
+    elif media_type in ("IMAGE", "CAROUSEL_ALBUM"):
         ext = "jpg"
     else:
         print(f"Type ignoré : {media_type}")
         return
-
-    if not download_url:
+    if not media_url:
         return
-
     filename = f"{item_id}.{ext}"
-    res = session.get(download_url, timeout=60)
+    res = session.get(media_url, timeout=60)
     res.raise_for_status()
     (MEDIA_DIR / filename).write_bytes(res.content)
-
     entree = {
         "id": item_id,
         "type": media_type,
         "source": source,
-        "format": "reel" if item.get("media_product_type") == "REELS" else source,
-        "is_video_preview": bool(media_type == "VIDEO" and not raw_media_url),
         "file": f"assets/stories/{filename}",
         "caption": item.get("caption", ""),
         "timestamp": item.get("timestamp", ""),
         "archived_at": datetime.now(timezone.utc).isoformat(),
     }
-
-    if source == "post":
-        entree["links"] = {
-            "instagram": item.get("permalink", ""),
-            **OTHER_PROFILES,
-        }
-        if item.get("permalink"):
-            entree["permalink"] = item["permalink"]
-
+    if source == "story":
+        entree["active"] = True
+    if source == "post" and item.get("permalink"):
+        entree["permalink"] = item["permalink"]
     new_entries.append(entree)
     existing_ids.add(item_id)
 
 
 try:
     for s in lire("stories", "id,media_type,media_url,timestamp,caption"):
+        actifs.add(s["id"])
         archiver(s, "story")
 
     # Publications et reels : ne bloquent pas les stories en cas d'erreur
     try:
         for p in lire(
             "media",
-            "id,media_type,media_product_type,media_url,thumbnail_url,timestamp,caption,permalink",
+            "id,media_type,media_url,timestamp,caption,permalink",
             limite=MAX_POSTS,
         ):
             archiver(p, "post")
     except Exception as e:
         print(f"Publications ignorées : {e}")
 
-    if new_entries:
+    # Mettre à jour l'état actif / terminé des stories archivées
+    modifie = False
+    for x in archive:
+        if x.get("source", "story") == "story":
+            actif = x["id"] in actifs
+            if x.get("active") != actif:
+                x["active"] = actif
+                modifie = True
+
+    if new_entries or modifie:
         toutes = new_entries + archive
         toutes.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
 
