@@ -61,7 +61,11 @@ def lire(endpoint, fields, limite=None):
 
 def archiver(item, source):
     item_id = item["id"]
+    print(f"[{source}] id={item_id} type={item.get('media_type')} "
+          f"media_url={'oui' if item.get('media_url') else 'NON'} "
+          f"date={item.get('timestamp')}")
     if item_id in existing_ids:
+        print('   -> déjà archivée')
         return
     media_url = item.get("media_url")
     media_type = item.get("media_type", "").upper()
@@ -70,9 +74,10 @@ def archiver(item, source):
     elif media_type in ("IMAGE", "CAROUSEL_ALBUM"):
         ext = "jpg"
     else:
-        print(f"Type ignoré : {media_type}")
+        print(f"   -> ignorée (type {media_type})")
         return
     if not media_url:
+        print('   -> ignorée (Instagram ne fournit pas le fichier)')
         return
     filename = f"{item_id}.{ext}"
     res = session.get(media_url, timeout=60)
@@ -96,10 +101,13 @@ def archiver(item, source):
 
 
 try:
+    print('--- Lecture des stories ---')
     for s in lire("stories", "id,media_type,media_url,timestamp,caption"):
         actifs.add(s["id"])
         archiver(s, "story")
 
+    print(f'Stories actives renvoyées par Instagram : {len(actifs)}')
+    print('--- Lecture des publications ---')
     # Publications et reels : ne bloquent pas les stories en cas d'erreur
     try:
         for p in lire(
