@@ -216,6 +216,7 @@
 #actu .gr .v .t{width:100%;height:auto;aspect-ratio:4/5}
 #actu .gr.un .v .t{aspect-ratio:1/1}
 #actu .plus{width:100%;margin-top:12px;font:inherit;font-weight:700;cursor:pointer;box-sizing:border-box}
+#actu .legende{margin:0;padding:0 4px;white-space:pre-line;color:#DCE8EB;font-size:14px;line-height:1.5}
 #actu .vide{color:#A9C3CC}
 </style>
 <div class="in">
@@ -232,11 +233,20 @@ const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e
 const iso=t=>new Date((t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
 const jour=d=>{if(isNaN(d))return'';const n=new Date(),h=new Date(n-864e5);
  return d.toDateString()===n.toDateString()?'Aujourd’hui':d.toDateString()===h.toDateString()?'Hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
+const depuis=d=>{if(isNaN(d))return'';const ms=Math.max(0,Date.now()-d),hr=Math.floor(ms/36e5),j=Math.floor(ms/864e5);
+ const p=(n,u)=>'Il y a '+n+' '+u+(n>1&&u!=='mois'?'s':'');
+ if(j<1)return hr<1?'Il y a moins d’1 heure':p(hr,'heure');
+ if(j<7)return p(j,'jour');
+ if(j<30)return p(Math.floor(j/7),'semaine');
+ if(j<365)return p(Math.max(1,Math.floor(j/30.44)),'mois');
+ return p(Math.floor(j/365),'an')};
 const media=(f,mini)=>{if(/\.mp4$/i.test(f)){const v=el('video');v.src=f+(mini?'#t=0.1':'');v.playsInline=true;v.preload='metadata';
  if(mini){v.muted=true}else{v.controls=true}return v}
  const i=el('img');i.src=f;i.alt=mini?'':'Story Instagram de Biljap Soft';i.loading='lazy';return i};
 const CATS={projet:'Projets',offre:'Offres',conseil:'Conseils'};
-const texte=x=>(x.caption||'').replace(/#\S+/g,'').trim()||'Story du jour';
+const lignesDe=x=>(x.caption||'').replace(/#\S+/g,'').split('\n').map(s=>s.trim()).filter(Boolean);
+const texte=x=>lignesDe(x)[0]||(x.source==='post'?(x.type==='VIDEO'?'Reel Biljap':'Publication Biljap'):'Story du jour');
+const genre=x=>x.source!=='post'?'Story':x.type==='VIDEO'?'Reel':'Post';
 const cat=x=>{
  const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
  for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];return''};
@@ -249,20 +259,28 @@ const vide=()=>{cats.remove();rangs.remove();carte.replaceChildren(...banniere()
 function carteDe(x){
  const d=iso(x.timestamp),m=el('div',null,'media');m.append(media(x.file,false));
  const k=el('a','Voir sur Instagram','btn-ig');k.href=(x.source==='post'&&/^https:\/\//.test(x.permalink||''))?x.permalink:PROFIL;k.target='_blank';k.rel='noopener';
- carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',jour(d))]),k)}
+ const reste=lignesDe(x).slice(1).join('\n');
+ carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',depuis(d))]),...(reste?[el('p',reste,'legende')]:[]),k)}
 function rangees(tout){
  const groupes=[['Stories récentes',tout.filter(x=>x.source!=='post')],['Reels',tout.filter(x=>x.source==='post'&&x.type==='VIDEO')],['Posts',tout.filter(x=>x.source==='post'&&x.type!=='VIDEO')]];
  const tuile=(x,nom)=>{const b=el('button',null,'v');b.type='button';
   const t=el('span',null,'t');t.append(media(x.file,true));if(x.type==='VIDEO')t.append(el('i','▶'));
-  b.append(t,el('span',jour(iso(x.timestamp))||nom));
-  b.setAttribute('aria-label',nom+' : '+(jour(iso(x.timestamp))||''));
+  b.append(t,el('span',depuis(iso(x.timestamp))||nom));
+  b.setAttribute('aria-label',nom+' : '+(depuis(iso(x.timestamp))||''));
   b.onclick=()=>{cats.querySelectorAll('.c').forEach(c=>c.setAttribute('aria-pressed','false'));carteDe(x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};
   return b};
  rangs.replaceChildren(...groupes.map(([nom,l])=>{
   if(!l.length&&nom==='Stories récentes')return '';
   const s=el('div',null,'rang');s.append(el('h3',nom));
   if(!l.length){s.append(el('p','Nos '+nom+' arrivent ici bientôt.','vide'));return s}
-  if(nom==='Stories récentes'){const r=el('div',null,'rail grille');l.forEach(x=>r.append(tuile(x,nom)));s.append(r);return s}
+  if(nom==='Stories récentes'){
+   const pr=el('div',null,'prec'),btn=el('button','Voir plus','btn-ig sec plus');btn.type='button';let n=0;
+   const ligne=x=>{const b=el('button',null,'p');b.type='button';
+    const t=el('span',null,'t');t.append(media(x.file,true));
+    const z=el('span',null,'x');z.append(el('strong',texte(x).slice(0,60)),el('small',[depuis(iso(x.timestamp)),genre(x)].filter(Boolean).join(' · ')));
+    b.append(t,z);b.onclick=()=>{cats.querySelectorAll('.c').forEach(c=>c.setAttribute('aria-pressed','false'));carteDe(x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};return b};
+   const plus=()=>{const pas=n?10:5;l.slice(n,n+pas).forEach(x=>pr.append(ligne(x)));n+=pas;btn.hidden=n>=l.length};
+   btn.onclick=plus;plus();s.append(pr,btn);return s}
   const n0=nom==='Reels'?2:1,g=el('div',null,nom==='Posts'?'gr un':'gr');
   l.slice(0,12).forEach((x,i)=>{const b=tuile(x,nom);if(i>=n0)b.hidden=true;g.append(b)});
   s.append(g);
