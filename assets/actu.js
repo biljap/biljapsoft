@@ -65,8 +65,9 @@ function rangees(tout){
    s.append(p)}
   return s}).filter(Boolean))}
 
-fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- const tout=(Array.isArray(d)?d:[]).filter(x=>x.file);
+const charge=(u,src)=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(l=>(Array.isArray(l)?l:[]).filter(x=>x.file).map(x=>({...x,source:src})));
+Promise.all([charge('assets/stories/stories.json','story'),charge('assets/reels/reels.json','post'),charge('assets/posts/posts.json','post')]).then(([st,re,po])=>{
+ const tout=[...st,...re,...po].sort((x,y)=>(y.timestamp||'').localeCompare(x.timestamp||''));
  if(!tout.length)return vide();
  const hist=tout.filter(x=>x.source!=='post');
  const act=x=>{const age=Date.now()-iso(x.timestamp);if(isNaN(age))return false;
