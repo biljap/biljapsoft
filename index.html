@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="assets/avis.css?v=3">
   <link rel="stylesheet" href="assets/animations.css">
   <link rel="stylesheet" href="assets/navbar.css?v=2">
+  <link rel="stylesheet" href="assets/actu.css?v=1">
 
   <!-- OPEN GRAPH -->
   <meta property="og:type" content="website">
@@ -115,6 +116,7 @@
   <!-- SCRIPTS DU SITE -->
   <script src="assets/script.js" defer></script>
   <script src="assets/navbar.js?v=2" defer></script>
+  <script src="assets/actu.js?v=1" defer></script>
   <script src="assets/portfolio-video.js?v=3" defer></script>
   <script src="assets/avis.js?v=3" defer></script>
   <script src="assets/supabase-config.js" defer></script>
@@ -174,152 +176,20 @@
   </div>
 </header>
 <main>
-<!-- SECTION STORIES : coller juste avant <section id="services"> -->
+<!-- ACTUALITÉS : stories, reels et posts (assets/actu.css et assets/actu.js) -->
 <section id="actu" aria-labelledby="actu-titre">
-<style>
-#actu{background:#051C24;color:#fff;padding:56px 20px}
-#actu .in{max-width:520px;margin:auto}
-#actu h2{color:#fff;font-size:clamp(26px,7vw,34px);margin:0 0 22px}
-#actu h3{color:#fff;font-size:17px;margin:26px 0 12px}
-#actu .cats{display:flex;justify-content:space-between;gap:8px;margin-bottom:22px}
-#actu .c{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:0}
-#actu .c .r{width:72px;height:72px;border-radius:50%;border:3px solid #007198;padding:3px;box-sizing:border-box;background:#0E3644;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;overflow:hidden}
-#actu .c .r>img,#actu .c .r>video{width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none}
-#actu .c[aria-pressed=true] .r{border-color:#04BBFF}
-#actu .carte{background:#0B2A35;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:12px}
-#actu .media{border-radius:12px;overflow:hidden;background:#14495C;aspect-ratio:4/5;display:flex}
-#actu .media>*{width:100%;height:100%;object-fit:cover}
-#actu .carte strong{font-size:17px;padding:0 4px}
-#actu .carte small{color:#A9C3CC;padding:0 4px;margin-top:-6px}
-#actu .btn-ig{background:#04BBFF;color:#051C24;border-radius:10px;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none}
-#actu .prec{display:flex;flex-direction:column;gap:10px}
-#actu .p{display:flex;gap:12px;align-items:center;background:#0B2A35;border:0;border-radius:14px;padding:12px;color:#fff;font:inherit;text-align:left;cursor:pointer;width:100%}
-#actu .p .t{width:64px;height:64px;border-radius:10px;overflow:hidden;background:#14495C;flex:none}
-#actu .p .t>*{width:100%;height:100%;object-fit:cover;pointer-events:none}
-#actu .p span.x{display:flex;flex-direction:column;gap:4px}
-#actu .p small{color:#A9C3CC}
-#actu .banniere{border-radius:12px;overflow:hidden;background:#14495C}
-#actu .banniere img{width:100%;height:auto;display:block}
-#actu .btn-ig.sec{background:none;border:1px solid #04BBFF;color:#04BBFF}
-#actu .rang{margin-top:8px}
-#actu .rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
-#actu .rail::-webkit-scrollbar{display:none}
-#actu .v{flex:none;width:112px;background:none;border:0;color:#fff;font:inherit;font-size:12px;text-align:left;cursor:pointer;padding:0;display:flex;flex-direction:column;gap:6px}
-#actu .v .t{position:relative;width:112px;height:140px;border-radius:12px;overflow:hidden;background:#14495C}
-#actu .v .t>img,#actu .v .t>video{width:100%;height:100%;object-fit:cover;pointer-events:none}
-#actu .v .t i{position:absolute;right:6px;bottom:6px;background:rgba(5,28,36,.75);border-radius:99px;font-style:normal;font-size:11px;padding:3px 7px}
-#actu .rail.grille{flex-wrap:wrap;overflow:visible}
-#actu [hidden]{display:none!important}
-#actu .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#actu .gr.un{grid-template-columns:1fr}
-#actu .gr .v{width:100%}
-#actu .gr .v .t{width:100%;height:auto;aspect-ratio:4/5}
-#actu .gr.un .v .t{aspect-ratio:1/1}
-#actu .plus{width:100%;margin-top:12px;font:inherit;font-weight:700;cursor:pointer;box-sizing:border-box}
-#actu .legende{margin:0;padding:0 4px;white-space:pre-line;color:#DCE8EB;font-size:14px;line-height:1.5}
-#actu .vide{color:#A9C3CC}
-</style>
 <div class="in">
 <h2 id="actu-titre">Du nouveau chez Biljap</h2>
 <div class="cats" role="group" aria-label="Catégories"></div>
 <div class="carte" aria-live="polite"><p class="vide">Chargement…</p></div>
 <div class="rangs"></div>
 </div>
-<script>
-(()=>{
-const PROFIL='https://www.instagram.com/biljap1/';
-const root=document.getElementById('actu'),cats=root.querySelector('.cats'),carte=root.querySelector('.carte'),rangs=root.querySelector('.rangs');
-const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e};
-const iso=t=>new Date((t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
-const jour=d=>{if(isNaN(d))return'';const n=new Date(),h=new Date(n-864e5);
- return d.toDateString()===n.toDateString()?'Aujourd’hui':d.toDateString()===h.toDateString()?'Hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
-const depuis=d=>{if(isNaN(d))return'';const ms=Math.max(0,Date.now()-d),hr=Math.floor(ms/36e5),j=Math.floor(ms/864e5);
- const p=(n,u)=>'Il y a '+n+' '+u+(n>1&&u!=='mois'?'s':'');
- if(j<1)return hr<1?'Il y a moins d’1 heure':p(hr,'heure');
- if(j<7)return p(j,'jour');
- if(j<30)return p(Math.floor(j/7),'semaine');
- if(j<365)return p(Math.max(1,Math.floor(j/30.44)),'mois');
- return p(Math.floor(j/365),'an')};
-const media=(f,mini)=>{if(/\.mp4$/i.test(f)){const v=el('video');v.src=f+(mini?'#t=0.1':'');v.playsInline=true;v.preload='metadata';
- if(mini){v.muted=true}else{v.controls=true}return v}
- const i=el('img');i.src=f;i.alt=mini?'':'Story Instagram de Biljap Soft';i.loading='lazy';return i};
-const CATS={projet:'Projets',offre:'Offres',conseil:'Conseils'};
-const lignesDe=x=>(x.caption||'').replace(/#\S+/g,'').split('\n').map(s=>s.trim()).filter(Boolean);
-const texte=x=>lignesDe(x)[0]||(x.source==='post'?(x.type==='VIDEO'?'Reel Biljap':'Publication Biljap'):'Story du jour');
-const genre=x=>x.source!=='post'?'Story':x.type==='VIDEO'?'Reel':'Post';
-const cat=x=>{
- const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
- for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];return''};
-const banniere=()=>{const m=el('div',null,'banniere'),i=el('img');i.src='assets/banniere-biljap.svg';i.alt='Biljap Soft';i.onerror=()=>m.remove();m.append(i);
- const a=el('a','Demander un devis','btn-ig');a.href='https://wa.me/243899829244?text=Bonjour%20Biljap%2C%20je%20souhaite%20un%20devis.';a.target='_blank';a.rel='noopener';
- const b=el('a','Voir nos services','btn-ig sec');b.href='#services';
- return [m,el('strong','Des visuels qui font remarquer votre marque'),el('small','Logos, visuels, vidéos et sites web à Lubumbashi.'),a,b]};
-const vide=()=>{cats.remove();rangs.remove();carte.replaceChildren(...banniere())};
-
-function carteDe(x){
- const d=iso(x.timestamp),m=el('div',null,'media');m.append(media(x.file,false));
- const k=el('a','Voir sur Instagram','btn-ig');k.href=(x.source==='post'&&/^https:\/\//.test(x.permalink||''))?x.permalink:PROFIL;k.target='_blank';k.rel='noopener';
- const reste=lignesDe(x).slice(1).join('\n');
- carte.replaceChildren(m,el('strong',texte(x).slice(0,90)),...(isNaN(d)?[]:[el('small',depuis(d))]),...(reste?[el('p',reste,'legende')]:[]),k)}
-function rangees(tout){
- const groupes=[['Stories récentes',tout.filter(x=>x.source!=='post')],['Reels',tout.filter(x=>x.source==='post'&&x.type==='VIDEO')],['Posts',tout.filter(x=>x.source==='post'&&x.type!=='VIDEO')]];
- const tuile=(x,nom)=>{const b=el('button',null,'v');b.type='button';
-  const t=el('span',null,'t');t.append(media(x.file,true));if(x.type==='VIDEO')t.append(el('i','▶'));
-  b.append(t,el('span',depuis(iso(x.timestamp))||nom));
-  b.setAttribute('aria-label',nom+' : '+(depuis(iso(x.timestamp))||''));
-  b.onclick=()=>{cats.querySelectorAll('.c').forEach(c=>c.setAttribute('aria-pressed','false'));carteDe(x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};
-  return b};
- rangs.replaceChildren(...groupes.map(([nom,l])=>{
-  if(!l.length&&nom==='Stories récentes')return '';
-  const s=el('div',null,'rang');s.append(el('h3',nom));
-  if(!l.length){s.append(el('p','Nos '+nom+' arrivent ici bientôt.','vide'));return s}
-  if(nom==='Stories récentes'){
-   const pr=el('div',null,'prec'),btn=el('button','Voir plus','btn-ig sec plus');btn.type='button';let n=0;
-   const ligne=x=>{const b=el('button',null,'p');b.type='button';
-    const t=el('span',null,'t');t.append(media(x.file,true));
-    const z=el('span',null,'x');z.append(el('strong',texte(x).slice(0,60)),el('small',[depuis(iso(x.timestamp)),genre(x)].filter(Boolean).join(' · ')));
-    b.append(t,z);b.onclick=()=>{cats.querySelectorAll('.c').forEach(c=>c.setAttribute('aria-pressed','false'));carteDe(x);carte.scrollIntoView({behavior:'smooth',block:'nearest'})};return b};
-   const plus=()=>{const pas=n?10:5;l.slice(n,n+pas).forEach(x=>pr.append(ligne(x)));n+=pas;btn.hidden=n>=l.length};
-   btn.onclick=plus;plus();s.append(pr,btn);return s}
-  const n0=nom==='Reels'?2:1,g=el('div',null,nom==='Posts'?'gr un':'gr');
-  l.slice(0,12).forEach((x,i)=>{const b=tuile(x,nom);if(i>=n0)b.hidden=true;g.append(b)});
-  s.append(g);
-  if(l.length>n0){const p=el('button','Voir plus','btn-ig sec plus');p.type='button';p.setAttribute('aria-expanded','false');
-   p.onclick=()=>{const ouvert=p.getAttribute('aria-expanded')==='true';
-    g.querySelectorAll('.v').forEach((b,i)=>{if(i>=n0)b.hidden=ouvert});
-    g.classList.toggle('un',ouvert&&nom==='Posts');
-    p.setAttribute('aria-expanded',String(!ouvert));p.textContent=ouvert?'Voir plus':'Voir moins'};
-   s.append(p)}
-  return s}).filter(Boolean))}
-
-fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- const tout=(Array.isArray(d)?d:[]).filter(x=>x.file);
- if(!tout.length)return vide();
- const hist=tout.filter(x=>x.source!=='post');
- const act=x=>{const age=Date.now()-iso(x.timestamp);if(isNaN(age))return false;
-  return x.active===true?age<90e6:x.active===false?false:age<864e5};
- const actifs=hist.filter(act),recent=actifs.length>0;
- const noms=['Aujourd’hui',...Object.values(CATS)];
- function choisir(n){
-  cats.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n));
-  if(n===noms[0]&&!recent){carte.replaceChildren(...banniere());return}
-  const l=n===noms[0]?actifs:tout.filter(x=>cat(x)===n);
-  if(!l.length){carte.replaceChildren(el('p','Pas encore de story dans cette catégorie.','vide'));return}
-  carteDe(l[0])}
- noms.forEach(n=>{const b=el('button',null,'c');b.type='button';b.dataset.n=n;
-  const p=n===noms[0]?(recent?actifs[0]:null):tout.find(x=>cat(x)===n);
-  const r=el('span',null,'r');if(p)r.append(media(p.file,true));else r.textContent=n[0];
-  b.append(r,el('span',n));b.onclick=()=>choisir(n);cats.append(b)});
- rangees(tout);
- choisir(noms[0])}).catch(vide);
-})();
-</script>
 </section>
 
 <section id="services">
   <div class="wrap">
     <h2>Nos services</h2>
-    <p class="lead">Chaque prestation a un contenu clair et un prix annoncé. Vous savez ce que vous recevez avant de commencer. <a href="whatsapp://send?phone=243899829244?text=Bonjour%20Biljap%2C%20je%20souhaite%20un%20devis." style="text-decoration:none"><b>Demandez votre devis sur WhatsApp.</b></a></p>
+    <p class="lead">Chaque prestation a un contenu clair et un prix annoncé. Vous savez ce que vous recevez avant de commencer. <a href="https://wa.me/243899829244?text=Bonjour%20Biljap%2C%20je%20souhaite%20un%20devis." style="text-decoration:none"><b>Demandez votre devis sur WhatsApp.</b></a></p>
     <div class="svc">
       <article><h3>Identité visuelle <span class="px">dès 60 $ · logo</span></h3><p>Logo seul, logo avec mini charte ou identité complète.</p></article>
       <article><h3>Visuels pour réseaux sociaux <span class="px">dès 8 $ · publication</span></h3><p>Publications, carrousels et kits réseaux sociaux prêts à publier.</p></article>
@@ -351,10 +221,10 @@ fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 
     <h2>Portfolio</h2>
     <p class="lead">Quatre projets d’exemple, créés pour montrer notre style et notre niveau de finition.</p>
     <div class="works">
-      <article class="work"><div class="thumb" style="padding:0;display:block"><img src="assets/butamu-app.jpg" alt="Interface graphique" width="1881" height="1058" style="max-width:100%;height:auto;object-fit:cover;display:block"></div><div class="t"><h3>B-manage App</h3><div class="k">Logiciel desktop de gestion</div><p>Interface graphique, base des données, la sécurité avancée et des fonctionnalités sur mesure.</p><a class="sec" href="projet.html?id=butamu-app">Voir le projet</a> <a href="whatsapp://send?phone=243899829244?text=Bonjour%2C%20je%20souhaite%20une%20identit%C3%A9%20visuelle%20comme%20Caf%C3%A9%20Kivu.">Demandez un projet similaire</a></div></article>
-      <article class="work"><div class="thumb" style="padding:0;display:block"><img src="assets/projet-salon-lumiere.png" alt="Identité reconnaissable sur les supports marketings" width="320" height="180" style="width:100%;height:180px;object-fit:cover;display:block"></div><div class="t"><h3>Mwanga café</h3><div class="k">Supports marketing</div><p>Les supports marketing aux couleurs et avec le logo de l'entreprise.</p><a class="sec" href="projet.html?id=mwanga-cafe">Voir le projet</a> <a href="whatsapp://send?phone=243899829244?text=Bonjour%2C%20je%20souhaite%20des%20visuels%20comme%20Salon%20Lumi%C3%A8re.">Demandez un projet similaire</a></div></article>
-      <article class="work"><div class="thumb" style="padding:0;display:block"><img src="assets/projet-mukuba-fitness.MP4" alt="Vidéo avec bouton de lecture vidéo" width="320" height="180" style="width:100%;height:180px;object-fit:cover;display:block"></div><div class="t"><h3>Biljap Soft</h3><div class="k">Vidéo promotionnelle</div><p>Vidéo de 06 secondes pour annoncer les domaines d'intervention de l'agence.</p><a class="sec" href="projet.html?id=biljap-soft">Voir le projet</a> <a href="whatsapp://send?phone=243899829244?text=Bonjour%2C%20je%20souhaite%20une%20vid%C3%A9o%20comme%20Mukuba%20Fitness.">Demandez un projet similaire</a></div></article>
-      <article class="work"><div class="thumb" style="padding:0;display:block"><img src="assets/butamu.jpg" alt="Calendrier de bureau 2025" width="800" height="568" style="max-width:100%;height:auto;object-fit:cover;display:block"></div><div class="t"><h3>Calendrier Butamu Aspk</h3><div class="k">Support marketing sur mesure</div><p>Calendrier de bureau 2025 aux couleurs d’une entreprise de production de la farine pour bébé.</p><a class="sec" href="projet.html?id=calendrier-butamu">Voir le projet</a> <a href="whatsapp://send?phone=243899829244?text=Bonjour%2C%20je%20souhaite%20un%20calendrier%20comme%20Katanga%20Immo.">Demandez un projet similaire</a></div></article>
+      <article class="work"><div class="thumb" style="padding:0;display:block"><img src="assets/butamu-app.jpg" alt="Interface graphique" width="1881" height="1058" style="max-width:100%;height:auto;object-fit:cover;display:block"></div><div class="t"><h3>B-manage App</h3><div class="k">Logiciel desktop de gestion</div><p>Interface graphique, base des données, la sécurité avancée et des fonctionnalités sur mesure.</p><a class="sec" href="projet.html?id=butamu-app">Voir le projet</a> <a href="https://wa.me/243899829244?text=Bonjour%2C%20je%20souhaite%20un%20logiciel%20de%20gestion%20comme%20B-manage%20App.">Demandez un projet similaire</a></div></article>
+      <article class="work"><div class="thumb" style="padding:0;display:block"><img src="assets/projet-salon-lumiere.png" alt="Identité reconnaissable sur les supports marketings" width="320" height="180" style="width:100%;height:180px;object-fit:cover;display:block"></div><div class="t"><h3>Mwanga café</h3><div class="k">Supports marketing</div><p>Les supports marketing aux couleurs et avec le logo de l'entreprise.</p><a class="sec" href="projet.html?id=mwanga-cafe">Voir le projet</a> <a href="https://wa.me/243899829244?text=Bonjour%2C%20je%20souhaite%20des%20supports%20marketing%20comme%20ceux%20de%20Mwanga%20caf%C3%A9.">Demandez un projet similaire</a></div></article>
+      <article class="work"><div class="thumb" style="padding:0;display:block"><img src="assets/projet-mukuba-fitness.MP4" alt="Vidéo avec bouton de lecture vidéo" width="320" height="180" style="width:100%;height:180px;object-fit:cover;display:block"></div><div class="t"><h3>Biljap Soft</h3><div class="k">Vidéo promotionnelle</div><p>Vidéo de 06 secondes pour annoncer les domaines d'intervention de l'agence.</p><a class="sec" href="projet.html?id=biljap-soft">Voir le projet</a> <a href="https://wa.me/243899829244?text=Bonjour%2C%20je%20souhaite%20une%20vid%C3%A9o%20promotionnelle%20comme%20celle%20de%20Biljap%20Soft.">Demandez un projet similaire</a></div></article>
+      <article class="work"><div class="thumb" style="padding:0;display:block"><img src="assets/butamu.jpg" alt="Calendrier de bureau 2025" width="800" height="568" style="max-width:100%;height:auto;object-fit:cover;display:block"></div><div class="t"><h3>Calendrier Butamu Aspk</h3><div class="k">Support marketing sur mesure</div><p>Calendrier de bureau 2025 aux couleurs d’une entreprise de production de la farine pour bébé.</p><a class="sec" href="projet.html?id=calendrier-butamu">Voir le projet</a> <a href="https://wa.me/243899829244?text=Bonjour%2C%20je%20souhaite%20un%20calendrier%20comme%20celui%20de%20Butamu%20Aspk.">Demandez un projet similaire</a></div></article>
     </div>
     <p class="note">Projets d’exemple qui illustrent notre style. Les réalisations de nos clients les rejoindront bientôt.</p>
   </div>
@@ -454,7 +324,7 @@ fetch('assets/stories/stories.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 
       <a href="https://www.instagram.com/biljap1?dmpr=czBpMTJ1c3Nvdmox&utm_source=qr" aria-label="Instagram : biljap1" title="Instagram"><img src="assets/icon-instagram.svg" alt="" width="28" height="28"></a>
       <a href="https://www.facebook.com/share/19TpGvCeK1/?mibextid=wwXIfr" aria-label="Facebook : biljap01" title="Facebook"><img src="assets/icon-facebook.svg" alt="" width="28" height="28"></a>
     </div>
-    <p class="call">Appels : <a href="tel:+243973610201" style="text-decoration:none; size:14px">+243 973 610 201</a></p>
+    <p class="call">Appels : <a href="tel:+243973610201" style="text-decoration:none">+243 973 610 201</a></p>
   </div>
 </section>
 </main>
