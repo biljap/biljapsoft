@@ -38,17 +38,18 @@ jobs:
         run: python scripts/fetch_stories.py
 
       - name: Sauvegarder et republier le site
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/stories/
+          git add -A assets/stories assets/reels assets/posts
           if git diff --cached --quiet; then
             echo "Aucune modification à sauvegarder."
             exit 0
           fi
-          git commit -m "Archivage automatique stories, posts et reels Instagram"
+          git commit -m "Archivage automatique stories, reels et posts Instagram"
           git pull --rebase
           git push
           gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds
