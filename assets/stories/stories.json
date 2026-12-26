@@ -7,7 +7,7 @@
     "caption": "Joyeux noël",
     "timestamp": "2026-12-25T10:38:23+0000",
     "archived_at": "2026-12-25T10:40:19.831036+00:00",
-    "active": true
+    "active": false
   },
   {
     "id": "18158945389546404",
@@ -18,7 +18,7 @@
     "timestamp": "2026-12-25T10:30:24+0000",
     "archived_at": "2026-12-25T10:40:19.965881+00:00",
     "is_video_preview": true,
-    "active": true
+    "active": false
   },
   {
     "id": "17969242242250060",
