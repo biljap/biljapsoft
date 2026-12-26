@@ -23,7 +23,7 @@ const genre=x=>x.source!=='post'?'Story':x.type==='VIDEO'?'Reel':'Post';
 const cat=x=>{
  const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
  for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];return''};
-const banniere=()=>{const m=el('div',null,'banniere'),i=el('img');i.src='assets/https://github.com/biljap/banniere-biljap.svg';i.alt='Biljap Soft';i.onerror=()=>m.remove();m.append(i);
+const banniere=()=>{const m=el('div',null,'banniere'),i=el('img');i.src='assets/https://github.com/biljap/biljapsoft/banniere-biljap.svg';i.alt='Biljap Soft';i.onerror=()=>m.remove();m.append(i);
  const a=el('a','Demander un devis','btn-ig');a.href='https://wa.me/243899829244?text=Bonjour%20Biljap%2C%20je%20souhaite%20un%20devis.';a.target='_blank';a.rel='noopener';
  const b=el('a','Voir nos services','btn-ig sec');b.href='#services';
  return [m,el('strong','Des visuels qui font remarquer votre marque'),el('small','Logos, visuels, vidéos et sites web à Lubumbashi.'),a,b]};
