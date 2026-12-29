@@ -7,8 +7,8 @@ const iso=t=>new Date((t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
 const jour=d=>{if(isNaN(d))return'';const n=new Date(),h=new Date(n-864e5);
  return d.toDateString()===n.toDateString()?'Aujourd’hui':d.toDateString()===h.toDateString()?'Hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
 const depuis=d=>{if(isNaN(d))return'';const ms=Math.max(0,Date.now()-d),hr=Math.floor(ms/36e5),j=Math.floor(ms/864e5);
- const p=(n,u)=>'Il y a environ '+n+' '+u+(n>1&&u!=='mois'?'s':'');
- if(j<1)return hr<1?'Il y a au moins d\'1 heure':p(hr,'heure');
+ const p=(n,u)=>'Il y a '+n+' '+u+(n>1&&u!=='mois'?'s':'');
+ if(j<1)return hr<1?'Il y a moins d’1 heure':p(hr,'heure');
  if(j<7)return p(j,'jour');
  if(j<30)return p(Math.floor(j/7),'semaine');
  if(j<365)return p(Math.max(1,Math.floor(j/30.44)),'mois');
@@ -23,7 +23,10 @@ const genre=x=>x.source!=='post'?'Story':x.type==='VIDEO'?'Reel':'Post';
 const cat=x=>{
  const t=((x.caption||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/#\w+/g)||[]).map(h=>h.slice(1));
  for(const k in CATS)if(t.some(h=>h.startsWith(k)))return CATS[k];return''};
-const banniere=()=>{const m=el('div',null,'banniere'),i=el('img');i.src='assets/https://github.com/biljap/biljapsoft/banniere-biljap.svg';i.alt='Biljap Soft';i.onerror=()=>m.remove();m.append(i);
+const DEFAUT=['assets/default-story.png','assets/defualt-story.png','assets/apercu-biljap.png'];
+const imgDefaut=(alt,fin)=>{const i=el('img');let k=0;i.alt=alt;i.src=DEFAUT[0];
+ i.onerror=()=>{k++;if(k<DEFAUT.length)i.src=DEFAUT[k];else{i.onerror=null;if(fin)fin()}};return i};
+const banniere=()=>{const m=el('div',null,'banniere');m.append(imgDefaut('Biljap Soft, agence de création visuelle et numérique',()=>m.remove()));
  const a=el('a','Demander un devis','btn-ig');a.href='https://wa.me/243899829244?text=Bonjour%20Biljap%2C%20je%20souhaite%20un%20devis.';a.target='_blank';a.rel='noopener';
  const b=el('a','Voir nos services','btn-ig sec');b.href='#services';
  return [m,el('strong','Des visuels qui font remarquer votre marque'),el('small','Logos, visuels, vidéos et sites web à Lubumbashi.'),a,b]};
@@ -82,7 +85,10 @@ Promise.all([charge('assets/stories/stories.json','story'),charge('assets/reels/
   carteDe(l[0])}
  noms.forEach(n=>{const b=el('button',null,'c');b.type='button';b.dataset.n=n;
   const p=n===noms[0]?(recent?actifs[0]:null):tout.find(x=>cat(x)===n);
-  const r=el('span',null,'r');if(p)r.append(media(p.file,true));else r.textContent=n[0];
+  const r=el('span',null,'r');
+  if(p)r.append(media(p.file,true));
+  else if(n===noms[0]){r.append(imgDefaut('',()=>{r.replaceChildren();r.textContent=n[0]}))}
+  else r.textContent=n[0];
   b.append(r,el('span',n));b.onclick=()=>choisir(n);cats.append(b)});
  rangees(tout);
  choisir(noms[0])}).catch(vide);
